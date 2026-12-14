@@ -12,11 +12,11 @@ using System.Drawing;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using System.Reflection;
-[assembly: AssemblyTitle("WouldBag 入门试用版 R3")]
+[assembly: AssemblyTitle("WouldBag 入门试用版 R4")]
 [assembly: AssemblyCompany("WouldBag contributors")]
 [assembly: AssemblyProduct("WouldBag Local Review")]
-[assembly: AssemblyVersion("0.2.9.3")]
-[assembly: AssemblyFileVersion("0.2.9.3")]
+[assembly: AssemblyVersion("0.2.9.4")]
+[assembly: AssemblyFileVersion("0.2.9.4")]
 
 internal sealed class ReviewApp:Form {
  readonly InstallPaths locations;

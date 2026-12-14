@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer">
+<title>WouldBag Linux 新手手册</title>
+<link rel="stylesheet" href="./manual.css">
+</head><body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div><span class="badge">WouldBag · Linux x86_64 · 入门试用</span>
+<h1>WouldBag Linux 新手手册</h1>
+<p>把项目、资料、笔记和任务留在同一个本机工作台。先用合成示例，不需要云账号或模型。</p>
+<small>0.2.9-review.4 · 仅用于独立试用 · ARM 等非 x86_64 处理器、其他发行版不作兼容承诺</small></div>
+<a class="back" href="./">返回工作台</a></header>
+<div class="layout"><nav aria-label="手册目录">
+<a href="#requirements">01 安装前检查</a><a href="#install">02 校验、安装、打开</a><a href="#start">03 建本机账号及看教程</a><a href="#practice">04 四步练习</a>
+<a href="#projects">05 项目、资料和审核</a><a href="#scope">06 备份、导出与权限</a><a href="#remove">07 退出和卸载</a>
+</nav><main id="main">
+<section id="requirements">
+<span class="kicker">01 · 安装前</span><h2>普通用户也能试</h2>
+<p>本包面向 Debian 13 x86_64 图形桌面，需要系统提供的 <strong>Chromium</strong>，并使用现有的 GNU coreutils、tar、util-linux（flock）；内置 Node.js，不用额外安装 npm。它把界面打开在独立 Chromium 应用窗口里，<strong>不是 Linux 原生控件的客户端</strong>，不打开你的日常浏览器资料，不要求你提供本机端口或令牌。它不是服务器包，不适用于纯 SSH、没有图形桌面的系统或 ARM。已在 Debian 13 x86_64 的实际 Chromium 渲染器中验收试用流程。尚未验证物理桌面上的应用菜单显示，也未验收 Ubuntu、WSL 或 Wayland 独占环境。</p>
+<p>在终端分别运行 <code>uname -m</code>、<code>chromium --version</code>。前者应为 <code>x86_64</code>，后者应正常显示版本。缺 Chromium 时，请从 Debian 系统软件中心或官方源取得，或让设备管理员处理；不要为此关闭 Chromium 沙箱、证书校验或其它防护。此试用包不会在线下载运行环境。</p>
+<p>这不是 Windows 版本，不需要 EXE、Windows 管理员或 WebView2。</p>
+</section>
+<section id="install">
+<span class="kicker">02 · Linux 安装</span><h2>先核对，再安装</h2>
+<ol>
+<li>把 <code>WouldBag-Linux-x86_64-0.2.9-review.4.tar.gz</code> 和 <code>SHA256SUMS.txt</code> 放在同一个普通文件夹。从文件管理器进入该目录，若有「在终端打开」就用它；没有该菜单，可在终端中用 <code>cd</code> 进入目录。确认 <code>pwd</code> 所示目录确实包含这两份文件。</li>
+<li>在同一目录执行下列第一条。只在压缩包一行显示 <code>OK</code>（或系统语言对应的成功提示）时继续。哈希只核对字节，不能证明发布者；来源不明宁可不运行。</li>
+<li>继续执行解压和安装命令。不要加 <code>sudo</code>。脚本不会覆盖此前装好的同名试用版，不更改系统配置。</li>
+</ol>
+<pre><code>sha256sum -c --ignore-missing SHA256SUMS.txt
+tar -xzf WouldBag-Linux-x86_64-0.2.9-review.4.tar.gz
+cd WouldBag-Linux-x86_64-0.2.9-review.4
+./install.sh</code></pre>
+<p>安装成功后，从应用菜单搜索<strong>「WouldBag Linux 入门试用版 R4」</strong>。如果菜单还未刷新，从解压目录运行 <code>./run-wouldbag</code>。若窗口打不开，在图形桌面打开终端，先运行 <code>chromium --version</code>，再在解压目录运行 <code>./run-wouldbag</code>。缺 Chromium 时，从 Debian 官方软件源取得或请管理员处理；不要关掉 Chromium 沙箱，也不要开放服务器端口。不同桌面环境的「打开终端」与搜索菜单名称可能不同。</p>
+</section>
+<section id="start">
+<span class="kicker">03 · 第一次打开</span><h2>新建本机账号，不是平台注册</h2>
+<ol>
+<li>在「新建本机账号」输入新的「本机账号名称」与「设置本机密码（至少 12 个字符）」，不要复用平台密码。</li>
+<li>保留已经选中的「最小权限（推荐）」，点左下角「建立知识库」。不填平台账号，也不需要管理员设置码。</li>
+<li>第一次建库后开启八模块教程；只点高亮控件，或选择「跳过本模块」「跳过全部」「稍后继续」。Esc 可暂停。以后在「设置与系统」点「新手教程 / 任选章节」回看。</li>
+</ol>
+<!--LINUX_CAPTURE-->
+<figure><img src="./manual-images/tutorial-desktop.png" width="1366" height="820" loading="lazy" alt="新手教程突出显示打开示例项目按钮"><figcaption>早期浏览器版工作台实拍。箭头指向当前高亮控件；不是 Linux 安装器画面。</figcaption></figure>
+<p>也可在首页点「打开示例项目」，查看现成的合成 Markdown、两版观察笔记和任务。重复打开仍是同一示例。日常操作不需要提高信任、不需要第三方模型。</p>
+</section>
+<section id="practice">
+<span class="kicker">04 · 自愿动手</span><h2>自己保存一条可追溯的笔记</h2>
+<p>从教程结束页「开始动手练习」、首页「入门动手练习」，或「设置与系统」中的「打开入门动手练习」进入。这里每步由你点确认才会存入当前试用库，既不是外部账号演练，也不会碰正式库。</p>
+<ol>
+<li><strong>建项目：</strong>填写标题，把项目目标写在正文，点「创建我的练习项目」。</li>
+<li><strong>导入合成文件：</strong>点「下载合成练习文件」。默认下载到试用数据目录的 <code>downloads</code> 子目录。等下完后点「选择合成练习文件」，可用文件选择器的路径栏进入 <code>~/.local/state/wouldbag-linux-review-r4/downloads</code>（若设置了 XDG_STATE_HOME，以其下面的同名目录为准）。选 <code>wouldbag-practice.txt</code> 或自动编号的完整副本（如 <code>wouldbag-practice (1).txt</code>），不用改名。点「确认导入到练习项目」。仅接受固定内容；错文件、空文件和下载未完成文件均不会保存。</li>
+<li><strong>搜索：</strong>搜索词输入「青色样片」，点「在练习项目中搜索」。</li>
+<li><strong>写笔记：</strong>填标题和正文，点「保存这条关联笔记」。看到「练习完成，已保存到本机」后，可以打开关联记录复查。</li>
+</ol>
+<figure><img src="./manual-images/practice-r3-numbered.png" width="1366" height="820" loading="lazy" alt="练习导入区接受名为 wouldbag-practice (2).txt 的合成文件"><figcaption>R3 浏览器实拍，显示自动编号副本可导入。系统文件选择器在不同平台的外观可能不同。</figcaption></figure>
+</section>
+<section id="projects">
+<span class="kicker">05 · 本机功能</span><h2>从自己的项目开始</h2>
+<ol><li>点「项目」→「新建项目」，填标题，目标写在正文，保存。打开该项目并切到「项目脉络」。</li>
+<li>点击「新增阶段」，填标题并提交；在阶段卡点「新增工作包」，提交后展开工作包，点「新增任务」。每次保存后核对当前层级，阶段与研究版本不是同一个页面。</li>
+<li>顶部「导入资料」可复制 Markdown、文本或可提取文字的 PDF 等受支持文件；不会移动或删除本机原件。打开 PDF 可翻页、缩放、全屏阅读及复制有文本层的文字，不提供 AI 问答。</li>
+<li>左侧「本机审核与草稿」里的「导入本机项目计划」支持选择 JSON、Markdown、TXT 或粘贴计划。选择目标项目后先预览，再提交审核，最后检查差异并批准。不会连接 ChatGPT，不支持直接导入 .wblibrary。</li></ol>
+<p>右下本机助手仍可「管理工作区」。保留最低权限即可预览和读取选定项目，不会发送文档或自动写入。</p>
+</section>
+<section id="scope">
+<span class="kicker">06 · 本机数据</span><h2>备份的位置与实际检查</h2>
+<p>「设置与系统 → 备份与导出 → 备份与恢复状态」显示本机实际位置。默认在 <code>~/.local/state/wouldbag-linux-review-r4/backups</code>；若设置 <code>XDG_STATE_HOME</code>，就在它下面的同名目录。点「立即生成完整备份」后核对快照编号、保存位置和内建隔离恢复检查。内部检查只是在这台机器按规则恢复到另一个目录，不是异机检查。如果备份已写入但检查失败，保留快照，勿当成已经验证的恢复副本；结果未确认时先重新打开本页核对，别盲目重复生成。</p>
+<p>在独立试用库中试项目、导入、手动笔记、任务、备份与本机助手。「管理工作区」可使用「本机操作助手（无模型费）」读取选定项目；默认最小权限，不需要开启模型外发。助手写入仍受权限和管理员确认限制。</p>
+<p>此安装包不连接外部模型、正式 MCP、外部 Agent、NAS 或账号。没有可用公网地址，也不用公网转发解决连接。程序、独立 Chromium 资料、试用库和下载默认只在当前账户的 XDG 数据目录及状态目录，未自动迁移已有资料。结构化 JSON 不带原件或完整历史，不能替代完整备份。没有 Agent 调度、MCP 配对、ChatGPT 云端草稿或连接核对。示例不使用任何真实隐私资料；请不要用此未签名试用包处理正式资料。</p>
+</section>
+<section id="remove">
+<span class="kicker">07 · 安全退出</span><h2>卸载程序不会删试用数据</h2>
+<p>先保存内容，再从「设置与系统 → 连接与资料库」选择「退出 WouldBag」。也可以关闭独立应用窗口；若编辑未保存，遵从窗口提示，别强关。下次从应用菜单打开，若提示登录，使用同一本机账号继续。</p>
+<p>退出后，在解压目录运行 <code>./uninstall.sh</code>，不加 <code>sudo</code>。也可运行已安装目录中的同名脚本。只移除本试用版程序和应用菜单入口，不移除浏览器依赖、已有库或 NAS 内容。试用数据默认保存在 <code>~/.local/state/wouldbag-linux-review-r4</code>；如果设置了 <code>XDG_STATE_HOME</code>，则保存在其下同名目录。若目录里有自己保存的资料，卸载前可以另做备份。</p>
+</section></main></div>
+<footer>WouldBag · 项目源码 MIT，内置第三方组件保留各自许可。本页是离线手册，不会登录或收集数据。</footer>
+</body></html>
+

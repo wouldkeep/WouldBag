@@ -7,8 +7,8 @@ using System.Security.Cryptography;
 using System.Diagnostics;
 
 internal sealed class InstallPaths {
-    internal const string Display="WouldBag 入门试用版 R3";
-    internal const string Tag="wouldbag-practice-r3-65d238f1";
+    internal const string Display="WouldBag 入门试用版 R4";
+    internal const string Tag="wouldbag-practice-r4-987b24fa";
     internal const string Runner="WouldBagReview.exe";
     internal const string Remove="WouldBagReview-Uninstall.exe";
     internal const string Marker=".wouldbag-review-install";
@@ -22,13 +22,13 @@ internal sealed class InstallPaths {
             App=Descend(root,"Programs","WouldBagReview");
             Data=Descend(root,"Profile");
             Shortcut=Descend(root,"Shortcuts","WouldBag Review.lnk");
-            RegistryPath=@"Software\WouldBagPracticeR3QA\"+qa+@"\Uninstall";
+            RegistryPath=@"Software\WouldBagPracticeR4QA\"+qa+@"\Uninstall";
         } else {
             var root=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            App=Descend(root,"Programs","WouldBag-Practice-R3");
-            Data=Descend(root,"WouldBag-Practice-R3-Data");
-            Shortcut=Descend(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"WouldBag 入门试用版 R3.lnk");
-            RegistryPath=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\WouldBag-Practice-R3-"+Tag;
+            App=Descend(root,"Programs","WouldBag-Practice-R4");
+            Data=Descend(root,"WouldBag-Practice-R4-Data");
+            Shortcut=Descend(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"WouldBag 入门试用版 R4.lnk");
+            RegistryPath=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\WouldBag-Practice-R4-"+Tag;
         }
     }
     internal static string Descend(string root,params string[] parts) {
@@ -72,7 +72,7 @@ internal sealed class InstallPaths {
         using(var k=Registry.CurrentUser.CreateSubKey(RegistryPath)){
             k.SetValue("WouldBagReviewId",Tag);
             k.SetValue("DisplayName",Display);
-            k.SetValue("DisplayVersion","0.2.9-review.3");
+            k.SetValue("DisplayVersion","0.2.9-review.4");
             k.SetValue("Publisher","WouldBag contributors");
             k.SetValue("InstallLocation",App);
             k.SetValue("DisplayIcon",Path.Combine(App,Runner));

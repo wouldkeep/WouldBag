@@ -4,6 +4,7 @@ Never signs, installs, submits or distributes the artifacts.
 from pathlib import Path
 import argparse,hashlib,io,json,os,re,stat,subprocess,tarfile,zipfile
 from fontTools.ttLib import TTFont
+from isolated_trial import transform
 
 project=Path(__file__).resolve().parent
 source=project.parent.parent
@@ -49,18 +50,16 @@ for name in files:
   s=s.replace(key,'''      if (config.installerCapability) {
         if (!config.installerCapability(req.headers['x-wouldbag-review-instance']))
           return send(res, 403, {error:{code:'REVIEW_INSTANCE',message:'仅允许本机试用客户端访问。'}});
-        if ((req.method === 'POST' && req.url?.split('?',1)[0] === '/api/v1/model-policy') ||
-            req.url?.startsWith('/api/v1/mcp-import/') ||
-            req.url?.startsWith('/api/v1/hub/paired-mcp/') ||
-            req.url?.startsWith('/api/v1/hub/host-access/'))
+        const trialPath = new URL(req.url, 'http://localhost').pathname;
+        if ((req.method !== 'GET' && trialPath === '/api/v1/model-policy') ||
+            /^\/api\/v1\/(?:hub|mcp-import|ask|workers|jobs)(?:\/|$)/.test(trialPath) || trialPath === '/connections.html')
           return send(res, 403, {error:{code:'REVIEW_LOCAL_ONLY',message:'试用版不启用云模型、宿主访问或外部连接。'}});
       }
 '''+key)
   b=s.encode('utf8')
  if name in ('client/importer/local-reader.mjs','nas/web/office-preview.mjs','nas/web/paper-reader.mjs'):
   b=b.replace(b'useSystemFonts:false',b'useSystemFonts:true')
- if name=='nas/web/build-info.mjs':
-  b=b.replace(b'0.2.9-review.3', b'0.2.9-review.3').replace(b'local source preview',b'Windows x64 local trial')
+ b=transform(name,b,'windows')
  appput(name,b)
 appput('launch-review.mjs',(project/'launch-review.mjs').read_bytes())
 
@@ -119,7 +118,7 @@ with zipfile.ZipFile(sdk) as z:
  for n in ('LICENSE','NOTICE'):put('notices/WebView2-SDK-'+n+'.txt',z.read(n+'.txt'))
 put('notices/WouldBag-MIT.txt',clone_blob('LICENSE'))
 put('notices/INSTALL-BUILD.txt',f"""WouldBag local review, Windows x64
-Builder format: 0.2.9-review.3
+Builder format: 0.2.9-review.4
 MIT source license: WouldBag-MIT.txt. A local trial; check the accompanying delivery receipt and verify the actual Windows signature.
 Node v24.24.0 Win x64: official Node distribution; only node.exe and the complete
 combined upstream licensing file are included, not npm/corepack. ZIP SHA-256:

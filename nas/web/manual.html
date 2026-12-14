@@ -14,7 +14,7 @@
   <div><span class="badge">WouldBag · Windows x64 本机试用版</span>
   <h1>WouldBag 使用手册</h1>
   <p>先完成本机教程和内置合成项目，不需要准备文件、不需要 MCP，也不需要登录其他平台。</p>
-  <small>入门试用预发布 0.2.9-review.3 · Windows x64 本机试用版与源码说明</small></div>
+  <small>本机验收候选 0.2.9-review.4 · Windows x64 本机试用版与源码说明</small></div>
   <a class="back" href="./">返回工作台</a>
 </header>
 <div class="layout">
@@ -52,11 +52,11 @@ Get-AuthenticodeSignature -LiteralPath '.\WouldBag-Practice-Setup-x64.exe'</code
  <p class="muted">只核对了资源管理器中的地址栏和安装文件，并在独立文件夹中实测校验命令。没有收录带个人快速访问或完整路径的资源管理器整窗图。</p>
  <h3>2. 查看前置检查，再点「安装」</h3>
  <p>仅在核对来源和哈希后，并且系统允许正常启动时，回到资源管理器双击 EXE。检查安装窗口中部的「前置检查通过」；下面左边是「打开微软官方 WebView2 下载页」，旁边是「复制 PowerShell 校验命令」，可以重复核对。若缺少运行环境，这里不会安装。试用版不自动下载运行环境。</p>
- <p>安装按钮在窗口右下角，右边的「取消」可直接退出。程序目录为 <code>%LOCALAPPDATA%\Programs\WouldBag-Practice-R3</code>，试用数据放在 <code>%LOCALAPPDATA%\WouldBag-Practice-R3-Data</code>。R3 使用独立目录，不迁移或覆盖 R2 或其他试用版；不导入正式资料、不注册开机启动。</p>
- <figure><img src="./manual-images/practice-setup.png" width="666" height="435" loading="lazy" alt="R3 Windows 实拍：中部显示前置检查及两个辅助入口；右下是「安装」和「取消」。"><figcaption>R3 Windows 实拍：中部显示前置检查及两个辅助入口；右下是「安装」和「取消」。</figcaption></figure>
+ <p>安装按钮在窗口右下角，右边的「取消」可直接退出。程序目录为 <code>%LOCALAPPDATA%\Programs\WouldBag-Practice-R4</code>，试用数据放在 <code>%LOCALAPPDATA%\WouldBag-Practice-R4-Data</code>。R4 使用独立目录，不迁移或覆盖 R3 或其他试用版；不导入正式资料、不注册开机启动。</p>
+ <figure><img src="./manual-images/practice-setup.png" width="666" height="435" loading="lazy" alt="旧版 R3 Windows 实拍（R4 名称和路径见正文）：中部显示前置检查及两个辅助入口；右下是「安装」和「取消」。"><figcaption>旧版 R3 Windows 实拍（R4 名称和路径见正文）：中部显示前置检查及两个辅助入口；右下是「安装」和「取消」。</figcaption></figure>
  <h3>3. 安装完成后打开</h3>
- <p>同一窗口显示「安装完成」后，点右下区域左侧的「打开」立即进入；右侧「完成」只退出安装器。以后从 Windows「开始」搜索准确名称「WouldBag 入门试用版 R3」。</p>
- <figure><img src="./manual-images/practice-installed.png" width="666" height="435" loading="lazy" alt="R3 Windows 实拍：安装成功后，右下是「打开」和「完成」。"><figcaption>R3 Windows 实拍：安装成功后，右下是「打开」和「完成」。</figcaption></figure>
+ <p>同一窗口显示「安装完成」后，点右下区域左侧的「打开」立即进入；右侧「完成」只退出安装器。以后从 Windows「开始」搜索准确名称「WouldBag 入门试用版 R4」。</p>
+ <figure><img src="./manual-images/practice-installed.png" width="666" height="435" loading="lazy" alt="旧版 R3 Windows 实拍（R4 名称和路径见正文）：安装成功后，右下是「打开」和「完成」。"><figcaption>旧版 R3 Windows 实拍（R4 名称和路径见正文）：安装成功后，右下是「打开」和「完成」。</figcaption></figure>
 </section>
 
 <section id="start">
@@ -70,7 +70,7 @@ Get-AuthenticodeSignature -LiteralPath '.\WouldBag-Practice-Setup-x64.exe'</code
  <figure><img src="./manual-images/practice-account.png" width="1224" height="801" loading="lazy" alt="早期入门版 WebView2 实拍（按钮和动作也适用于 R3）：本机账号和密码留空，最小权限已选，左下为「建立知识库」。"><figcaption>早期入门版 WebView2 实拍（按钮和动作也适用于 R3）：本机账号和密码留空，最小权限已选，左下为「建立知识库」。</figcaption></figure>
  <p>第一次建立本机库后，教程自动出现。点高亮项，也可以从卡片下方「跳过本模块」「跳过全部」或「稍后继续」，再从「设置与系统 → 新手教程 / 任选章节」回来。已初始化的库不会因换版本而自动重播。</p>
  <figure><img src="./manual-images/practice-guide-start.png" width="1224" height="801" loading="lazy" alt="早期入门版 WebView2 实拍（按钮和动作也适用于 R3）：首次建库后，教程第 1 个模块自动出现；其他界面变暗。"><figcaption>早期入门版 WebView2 实拍（按钮和动作也适用于 R3）：首次建库后，教程第 1 个模块自动出现；其他界面变暗。</figcaption></figure>
- <p>进入工作台后，从左侧导航底部选「使用手册 · MCP 接入」即可离线重读。窄窗口先打开左上角的导航。还没安装，也可以双击同次交付的 <code>WouldBag-Manual.zh-CN.html</code>。</p>
+ <p>进入工作台后，从左侧导航底部选「使用手册」即可离线重读。窄窗口先打开左上角的导航。还没安装，也可以双击同次交付的 <code>WouldBag-Manual.zh-CN.html</code>。</p>
 </section>
 
 <section id="practice-guide">
@@ -89,6 +89,9 @@ Get-AuthenticodeSignature -LiteralPath '.\WouldBag-Practice-Setup-x64.exe'</code
  <p>已完成的步骤可重开查看，不会重复保存。想练其他文件，退出入门练习后在正常试用工作台新建项目和操作；仍建议只用合成资料。教程里的模拟归档和助手确认不会变成真实保存。</p>
 </section>
 
+<section id="local-r4"><h2>Windows 本机工作区：阅读、备份与计划</h2>
+<p>「导入资料」将选定的文件复制到试用库，不移动原文件；PDF 支持本机阅读，不接入划选问答。「设置与系统 → 备份与导出 → 备份与恢复状态」可生成完整备份。备份写入 <code>%LOCALAPPDATA%\WouldBag-Practice-R4-Data\backups</code>；内建隔离恢复检查不等于独立设备备份。JSON 导出不含原件与历史。</p>
+<p>新建项目后打开「项目脉络」，依次新增阶段、工作包、任务；不需要 Agent、NAS 或云模型。右下角助手的「管理工作区」是本机工具，进入后按试用版信任模式使用；任务也可直接手工编辑。</p></section>
 <section id="trust">
  <span class="kicker">03 · 谁可以做什么</span>
  <h2>助手信任模式</h2>
@@ -118,7 +121,7 @@ Get-AuthenticodeSignature -LiteralPath '.\WouldBag-Practice-Setup-x64.exe'</code
 </section>
 
 <section id="mcp">
- <p class="status">公开版只包含 WouldBag 自有界面的合成演示图片；第三方产品保留已核对的文字步骤和官方链接。云端空表单可见不代表账号具备发布、认证或调用权限。安装包与校验清单以 GitHub Releases 的 v0.2.9-review.3 为准。真实外部账号、MCP 的实库调用及 NAS 不在本试用版范围。</p>
+ <p class="status">公开版只包含 WouldBag 自有界面的合成演示图片；第三方产品保留已核对的文字步骤和官方链接。云端空表单可见不代表账号具备发布、认证或调用权限。R4 安装包、手册和校验清单为同目录本机候选，不是 GitHub R3 的文件。真实外部账号、MCP 的实库调用及 NAS 不在本试用版范围。</p>
  <span class="kicker">05 · 产品与传输不是一回事</span>
  <h2>先选正确的接入方式</h2>
  <table>
@@ -242,10 +245,10 @@ dsh web --patch ./demo-mcp-dsh.patch.yml --host 127.0.0.1 --port 0 --no-open</co
  <span class="kicker">11 · 只卸载试用版</span>
  <h2>卸载时会保留哪些数据</h2>
  <ol>
-  <li>先退出 <strong>WouldBag 入门试用版 R3</strong>和它打开的手册窗口。打开 Windows「设置」→「应用」→「已安装的应用」，搜索完整名称 <strong>WouldBag 入门试用版 R3</strong>，选择对应应用的「卸载」。Windows 外壳上的菜单名称可能因系统版本不同；本次实测的是同一卸载程序和它在隔离试验中的注册入口，没有对用户的已安装应用列表进行截图。</li>
-  <li>另一种入口是从试用版的程序目录 <code>%LOCALAPPDATA%\Programs\WouldBag-Practice-R3</code> 运行 <code>WouldBagReview-Uninstall.exe</code>。不要在现用 WouldBag 程序目录做这些操作。</li>
-  <li>出现「卸载 WouldBag 入门试用版 R3？」后，核对显示的保留数据位置，再按底部的「卸载」，不确定可按旁边的「取消」。出现「试用版已卸载」后点「完成」。</li>
-  <li>卸载会移除试用版程序、开始菜单入口和该项卸载登记；<code>%LOCALAPPDATA%\WouldBag-Practice-R3-Data</code> 内的试用库仍保留，不会删除。正式 WouldBag 或 NAS 不受影响。需要保留试用资料时先按工作台备份方式保存，不要误删数据目录。</li>
+  <li>先退出 <strong>WouldBag 入门试用版 R4</strong>和它打开的手册窗口。打开 Windows「设置」→「应用」→「已安装的应用」，搜索完整名称 <strong>WouldBag 入门试用版 R4</strong>，选择对应应用的「卸载」。Windows 外壳上的菜单名称可能因系统版本不同；本次实测的是同一卸载程序和它在隔离试验中的注册入口，没有对用户的已安装应用列表进行截图。</li>
+  <li>另一种入口是从试用版的程序目录 <code>%LOCALAPPDATA%\Programs\WouldBag-Practice-R4</code> 运行 <code>WouldBagReview-Uninstall.exe</code>。不要在现用 WouldBag 程序目录做这些操作。</li>
+  <li>出现「卸载 WouldBag 入门试用版 R4？」后，核对显示的保留数据位置，再按底部的「卸载」，不确定可按旁边的「取消」。出现「试用版已卸载」后点「完成」。</li>
+  <li>卸载会移除试用版程序、开始菜单入口和该项卸载登记；<code>%LOCALAPPDATA%\WouldBag-Practice-R4-Data</code> 内的试用库仍保留，不会删除。正式 WouldBag 或 NAS 不受影响。需要保留试用资料时先按工作台备份方式保存，不要误删数据目录。</li>
  </ol>
 
 </section>

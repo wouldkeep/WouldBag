@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+umask 077
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+. "$here/common.sh"
+launch_problem(){
+ msg="$* 在 Linux 图形桌面的终端运行 chromium --version；缺失时请使用 Debian 官方软件源。不要关闭沙箱。"
+ printf '%s
+' "$msg" >&2
+ if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v notify-send >/dev/null 2>&1; then notify-send 'WouldBag 未打开' "$msg" >/dev/null 2>&1 || :; fi
+ exit 1
+}
+if [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then launch_problem '需要 Linux 图形桌面；不要公开本机端口。'; fi
+chrome=$(command -v chromium) || launch_problem '未找到系统 Chromium。'
+case "$chrome" in /*) ;; *) die '无法辨认系统 Chromium 的启动入口。';; esac
+[ -x "$chrome" ] && "$chrome" --version >/dev/null 2>&1 || launch_problem 'Chromium 未正常安装或无法启动。'
+command -v flock >/dev/null || die '缺少 Debian 的 flock（util-linux）。'
+[ ! -L "$state" ] || die '试用数据目录不能是链接。'
+mkdir -p -- "$state"
+[ "$(stat -c %u "$state")" = "$(id -u)" ] && [ "$(stat -c %a "$state")" = 700 ] || die '试用数据目录必须属于当前账户，权限为 700。'
+[ ! -L "$state/session.lock" ] || die '试用锁文件不能是链接。'
+if flock -n -E 75 -- "$state/session.lock" "$here/runtime/node" "$here/app/linux-launch.mjs" "$state" "$chrome"; then
+ exit 0
+else
+ code=$?
+ [ "$code" -ne 75 ] || die '试用版已打开，先切换到现有窗口。'
+ launch_problem "独立试用窗口未能正常打开（退出码 $code）。可在终端运行 ./run-wouldbag 查看原因。"
+fi

@@ -11,12 +11,12 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Drawing;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("WouldBag 入门试用版 R3安装程序")]
+[assembly: AssemblyTitle("WouldBag 入门试用版 R4安装程序")]
 [assembly: AssemblyDescription("Per-user offline installer for the isolated WouldBag review build")]
 [assembly: AssemblyCompany("WouldBag contributors")]
 [assembly: AssemblyProduct("WouldBag Local Review")]
-[assembly: AssemblyVersion("0.2.9.3")]
-[assembly: AssemblyFileVersion("0.2.9.3")]
+[assembly: AssemblyVersion("0.2.9.4")]
+[assembly: AssemblyFileVersion("0.2.9.4")]
 
 internal class Setup {
     [STAThread] static int Main(string[] args) {
@@ -119,9 +119,9 @@ internal class Setup {
             ClientSize=new Size(660,406);
             FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;
             Font=new Font("Microsoft YaHei UI",10);
-            var heading=new Label{Text="安装 WouldBag 入门试用版 R3",Font=new Font(Font.FontFamily,17,FontStyle.Bold),AutoSize=true,Left=26,Top=23};
+            var heading=new Label{Text="安装 WouldBag 入门试用版 R4",Font=new Font(Font.FontFamily,17,FontStyle.Bold),AutoSize=true,Left=26,Top=23};
             info=new Label{AutoSize=false,Left=27,Top=73,Width=603,Height=164,
-                Text="仅为当前 Windows 账户安装，不需要管理员权限。\r\n安装位置：%LOCALAPPDATA%\\Programs\\WouldBag-Practice-R3\r\n试用数据：%LOCALAPPDATA%\\WouldBag-Practice-R3-Data\r\n\r\n需要 .NET Framework 4.8 和 Microsoft Edge WebView2 Runtime。\r\n不导入原资料、不连接 NAS；本安装器不会下载运行时。"};
+                Text="仅为当前 Windows 账户安装，不需要管理员权限。\r\n安装位置：%LOCALAPPDATA%\\Programs\\WouldBag-Practice-R4\r\n试用数据：%LOCALAPPDATA%\\WouldBag-Practice-R4-Data\r\n\r\n需要 .NET Framework 4.8 和 Microsoft Edge WebView2 Runtime。\r\n不导入原资料、不连接 NAS；本安装器不会下载运行时。"};
             pg=new ProgressBar{Left=26,Top=321,Width=606,Height=14,Visible=false,Style=ProgressBarStyle.Marquee};
             next=new Button{Text="安装",Left=437,Top=357,Width=91,Height=34};
             close=new Button{Text="取消",Left=541,Top=357,Width=91,Height=34};
@@ -147,7 +147,7 @@ internal class Setup {
                     Process.Start(new ProcessStartInfo(Path.Combine(loc.App,InstallPaths.Runner),launch){UseShellExecute=false});Close();return;
                 }
                 busy=true;next.Enabled=false;close.Enabled=false;pg.Visible=true;
-                try{await Task.Run(()=>Install(loc));done=true;info.Text="安装完成。可以从开始菜单打开「WouldBag 入门试用版 R3」。\r\n\r\n卸载只移除试用版的程序与入口，试用数据默认保留。";next.Text="打开";
+                try{await Task.Run(()=>Install(loc));done=true;info.Text="安装完成。可以从开始菜单打开「WouldBag 入门试用版 R4」。\r\n\r\n卸载只移除试用版的程序与入口，试用数据默认保留。";next.Text="打开";
                     close.Text="完成";next.Enabled=true;
                 }
                 catch(Exception ex){info.Text="未安装："+ex.Message;next.Enabled=false;close.Text="关闭";}

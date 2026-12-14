@@ -24,3 +24,7 @@ python packaging/windows/build.py --cache CACHE_DIR --node-zip NODE_X64_ZIP --sd
 输出的安装程序默认不是公开发行件。只能用合成工作区验收，不覆盖同名安装。解释器只绑定回环，工作台访问由原生应用内的临时能力限制，试用包拒绝启用云模型和生产接入。卸载只删除专属程序入口，保留独立试用数据。
 
 可信签名的正式发行需要已授权且可公开显示的项目发行者、公开可信的 Authenticode 证书及 RFC 3161 的 SHA-256 时间戳。正式签名后再独立验证发行者、签名链、时间戳、解包清单和哈希。构建时生成的哈希不是签名，签名会改变文件字节；不要以自签名或信任根变更来代替公开可信签名。参见 [Microsoft SignTool](https://learn.microsoft.com/windows/win32/seccrypto/signtool)。签名后也不能保证 SmartScreen 不提示。
+
+### R4 公开预发布
+
+当前 Windows x64 安装包用本目录的脚本与 isolated_trial.py 应用 R4 本机试用界面和边界。源树包含完整的安装器及转换代码；Linux 另见同级 linux 目录的独立配方。公开 EXE 是经独立测试的未签名候选，不要以普通源码开发服务冒充安装版。不同 C# 编译环境的二进制字节可能不同，不作跨环境逐字节重建承诺。切勿改变签名或终端防护要求。
