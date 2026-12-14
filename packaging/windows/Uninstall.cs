@@ -4,10 +4,10 @@ using System.IO;
 using System.Reflection;
 using System.Windows.Forms;
 using System.Drawing;
-[assembly: AssemblyTitle("WouldBag 本机试用版卸载程序")]
+[assembly: AssemblyTitle("WouldBag 入门试用版 R3卸载程序")]
 [assembly: AssemblyCompany("WouldBag contributors")]
-[assembly: AssemblyVersion("0.2.8.4")]
-[assembly: AssemblyFileVersion("0.2.8.4")]
+[assembly: AssemblyVersion("0.2.9.3")]
+[assembly: AssemblyFileVersion("0.2.9.3")]
 
 internal sealed class ReviewPrompt:Form {
     ReviewPrompt(bool completed){
@@ -16,11 +16,11 @@ internal sealed class ReviewPrompt:Form {
         ClientSize=new Size(590,235);
         FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;MinimizeBox=false;
         Font=new Font("Microsoft YaHei UI",10);
-        var title=new Label{Text=completed?"试用版已卸载":"卸载 WouldBag 本机试用版？",
+        var title=new Label{Text=completed?"试用版已卸载":"卸载 WouldBag 入门试用版 R3？",
             Font=new Font(Font.FontFamily,15,FontStyle.Bold),Left=25,Top=24,AutoSize=true};
         var l=new Label{Left=25,Top=71,Width=542,Height=98,Text=(completed?
             "试用版程序和入口已移除。下列试用数据仍保留：":"只移除试用版程序和入口。下列试用数据不会删除：")+
-            "\r\n%LOCALAPPDATA%\\WouldBag-Local-Review-Data\r\n\r\n不影响原有 WouldBag。"};
+            "\r\n%LOCALAPPDATA%\\WouldBag-Practice-R3-Data\r\n\r\n不影响原有 WouldBag。"};
         var yes=new Button{Left=completed?471:369,Top=180,Width=93,Height=34,
             Text=completed?"完成":"卸载",DialogResult=DialogResult.OK};
         Controls.AddRange(new Control[]{title,l,yes});AcceptButton=yes;
@@ -70,7 +70,7 @@ internal static class RemoveReview {
         if(Directory.Exists(loc.Data)){
             InstallPaths.PlainParents(lockfile);
             try{lease=new FileStream(lockfile,FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);}
-            catch(IOException){throw new IOException("请关闭 WouldBag 本机试用版后再卸载。");}
+            catch(IOException){throw new IOException("请关闭 WouldBag 入门试用版 R3后再卸载。");}
         }
         if(!loc.OwnInstall(loc.App)||loc.GetRegistryTag()!=InstallPaths.Tag)throw new IOException("试用版标记已变化，未继续卸载。");
         InstallPaths.PlainTree(loc.App);

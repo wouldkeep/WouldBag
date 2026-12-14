@@ -19,7 +19,7 @@ const versionState = v => v.state === 'sealed' ? '已封存' : '草稿';
 
 export function installStudio({
   h, button, request, notice, flushEditor, openRecord, openProjectBacklog, openProjectTask, openStages, openVersion,
-  createProject, createNote, importFiles, goKind, goProjects, goMatrix, goIdeas, goAiHub, openClassification,
+  createProject, createNote, importFiles, welcomeCallout, goKind, goProjects, goMatrix, goIdeas, goAiHub, openClassification,
   onVisit, onEnter, captureIdea, canUseBacklog, onContextSync, getScope, getDraftCount,
 }) {
   const root = document.querySelector('.workspace');
@@ -424,6 +424,7 @@ export function installStudio({
             goMatrix ? button('项目 × 主题矩阵', goMatrix, 'secondary') : null,
             captureIdea ? button('记录灵感', captureIdea, 'secondary') : null,
             button('新建项目', createProject, 'primary'))),
+        welcomeCallout?.(),
         pulseGrid,
         h('div', { class: 'studio-top' },
           h('div', { class: 'research-area' },

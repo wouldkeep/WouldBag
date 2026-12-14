@@ -89,7 +89,7 @@ export function installWorkbenchTools({ h, button, dialog, field, request, run, 
     dialog.guard({busy:()=>busy,dirty:()=>dirty});
   }
 
-  async function open() {
+  async function open({lesson=null}={}) {
     if (!available()) throw Error('工作区管理只在已登录的本机资料库可用。');
     const lib=scope(), initial=await request(route);
     if(lib!==scope())return;
@@ -99,6 +99,10 @@ export function installWorkbenchTools({ h, button, dialog, field, request, run, 
     if(allProjects.some(p=>p.id===getProjectId()))project.value=getProjectId();
     else if(allProjects.length===1)project.value=allProjects[0].id;
     const mode=h('select',{id:'workbench-op'},entries(tools).map(([k,v])=>option(k,v.label)));
+    if(lesson){
+      if(!allProjects.some(p=>p.id===lesson.projectId)||!['search','tasks'].includes(lesson.op))throw Error('合成示例未就绪。');
+      project.value=lesson.projectId;mode.value=lesson.op;model.value=offlineModel;
+    }
     const workFields=h('div',{class:'workbench-fields'});
     const resultView=h('div',{class:'workbench-results','aria-live':'polite'});
     const info=h('p',{class:'workbench-feedback',role:'status'});
@@ -225,7 +229,7 @@ export function installWorkbenchTools({ h, button, dialog, field, request, run, 
         h('label',{for:'workbench-model'},'工具或模型',model)),
       promptBlock,
       h('label',{for:'workbench-op',class:'workbench-operation'},'操作',mode),workFields,
-      button('预览 / 读取',()=>work(runTool),'primary'),info,resultView));
+      (() => {const b=button('预览 / 读取',()=>work(runTool),'primary');b.id='welcome-workbench-submit';return b;})(),info,resultView));
     dialog.guard({busy:()=>busy,dirty:()=>dirty, protected:false});
     await work(getModels);
   }

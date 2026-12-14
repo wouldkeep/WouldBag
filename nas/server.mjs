@@ -34,6 +34,8 @@ import { NasProjectFiles } from './nas-project-files.mjs';
 import { NasBridge } from './nas-bridge.mjs';
 import { createHostRuntime } from './host-access-runtime.mjs';
 import { WorkbenchTools } from './workbench-tools.mjs';
+import { Welcome } from './welcome.mjs';
+import { Practice } from './practice.mjs';
 import { BUILD_VERSION } from './web/build-info.mjs';
 import { documentFileNames, ensureMarkdownLinks, resolveDocumentFileName, resolveMarkdownLink } from './markdown-links.mjs';
 import { officeCheckout, officeRevision } from './office-revision.mjs';
@@ -77,6 +79,8 @@ export function createApp(config) {
   const workbench = localWorkbench ? new WorkbenchTools(lib,backlog,{
     gateway:collabHub.modelGateway,permissions:collabHub.permissionCenter,
   }) : null;
+  const welcome = config.localPreview === true && config.host === '127.0.0.1' ? new Welcome(lib) : null;
+  const practice = welcome ? new Practice(lib) : null;
   const crateExports = desktop && config.mcpImportBootstrap
     ? new ROCrateExports(lib, collabHub.secureStorage, config.mcpImportBootstrap) : null;
   if (config.hostAccessConfig && process.platform === 'linux') {
@@ -94,7 +98,7 @@ export function createApp(config) {
     collabHub.mcpImport = mcpImport;
     collabHub.geminiGateway = createGeminiTools(lib, collabHub, { mcp: mcpImport });
   }
-  const features = [IDEA_FEATURE, 'document-file-names-v1', 'office-edit-v1', 'paper-notes-v1', 'ai-collaboration-hub-v1', ...(technology ? ['technical-evaluations-v1','idea-validation-v1','research-cards-v1'] : []), ...(backlog ? ['project-backlog-v1'] : []), ...(workbench ? ['local-workbench-tools-v1'] : []), ...(nasProjectFiles ? ['nas-project-files-v1'] : []), ...(nasBridge ? ['nas-library-bridge-v1'] : [])];
+  const features = [IDEA_FEATURE, 'document-file-names-v1', 'office-edit-v1', 'paper-notes-v1', 'ai-collaboration-hub-v1', ...(technology ? ['technical-evaluations-v1','idea-validation-v1','research-cards-v1'] : []), ...(backlog ? ['project-backlog-v1'] : []), ...(workbench ? ['local-workbench-tools-v1'] : []), ...(welcome ? ['guided-welcome-v1'] : []), ...(nasProjectFiles ? ['nas-project-files-v1'] : []), ...(nasBridge ? ['nas-library-bridge-v1'] : [])];
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost'), path = url.pathname, method = req.method;
@@ -115,14 +119,17 @@ export function createApp(config) {
         const max = mcpRoute[1] === 'hub' ? 512 * 1024 : mcpRoute[1] === 'workspace' ? 128 * 1024 : 32 * 1024;
         return send(res, 200, await mcpImport.request(mcpRoute[1], req.headers.authorization, await body(req, max)));
       }
-      if (path === '/api/v1/health' && method === 'GET') return send(res, 200, { ok: true, version: 1, build: BUILD_VERSION, initialized: lib.initialized(), instanceId: lib.setting('instanceId'), workspaceId:lib.setting('workspaceId'), recoveryGeneration:lib.setting('recoveryGeneration'), schema:VERSION, features, serverTime: now(), ai: 'worker_required', managedImports:config.managedImports===false?0:1 });
+      if (path === '/api/v1/health' && method === 'GET') return send(res, 200, { ok: true, version: 1, build: BUILD_VERSION, initialized: lib.initialized(), setupRequiresToken:Boolean(config.setupToken), instanceId: lib.setting('instanceId'), workspaceId:lib.setting('workspaceId'), recoveryGeneration:lib.setting('recoveryGeneration'), schema:VERSION, features, serverTime: now(), ai: 'worker_required', managedImports:config.managedImports===false?0:1 });
       if (path === '/api/v1/setup' && method === 'POST') {
         const b = await body(req);
         const loopback = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
         must(config.setupToken ? equal(b.setupToken, config.setupToken) : config.host === '127.0.0.1' && loopback, 'SETUP_NOT_LOCAL', '首次设置需要本机访问或管理员配置的一次性设置码', 403);
         if (b.trustMode !== undefined) must(workbench && loopback, 'WORKBENCH_LOCAL_REQUIRED', '信任设置只能在本机初始化时修改。', 403);
         return send(res, 201, lib.initialize(b.name, b.password,
-          b.trustMode === undefined ? undefined : () => workbench.chooseInitial(b.trustMode,b.trustConfirmed,{local:loopback})));
+          id => {
+            if (b.trustMode !== undefined) workbench.chooseInitial(b.trustMode,b.trustConfirmed,{local:loopback});
+            if (welcome && loopback) welcome.markNew(id);
+          }));
       }
       if (path === '/api/v1/login' && method === 'POST') {
         const ip = req.socket.remoteAddress, a = attempts.get(ip) || { count: 0, at: Date.now() };
@@ -201,6 +208,21 @@ export function createApp(config) {
         }
         const bodyLimit = path.startsWith('/api/v1/workbench-tools') ? 32 * 1024 : path.startsWith('/api/v1/classification/') ? 131072 : backlogPath ? 384 * 1024 : 4 * 1024 * 1024;
         const b = ['POST', 'PATCH', 'DELETE'].includes(method) && !path.startsWith('/api/v1/assets') ? await body(req, bodyLimit) : null;
+        if (path === '/api/v1/welcome/practice') {
+          must(practice && req.socket.remoteAddress === '127.0.0.1', 'NOT_FOUND', '入门练习只提供给本机试用库。', 404);
+          owner(actor);
+          if(method==='GET')return send(res,200,practice.get(actor));
+          if(method==='POST')return send(res,200,practice.perform(actor,b));
+          throw new Fault('NOT_FOUND','没有该练习操作。',404);
+        }
+        if (path === '/api/v1/welcome/guide' || path === '/api/v1/welcome/example') {
+          must(welcome && req.socket.remoteAddress === '127.0.0.1', 'NOT_FOUND', '新手教程只用于本机试用。', 404);
+          owner(actor);
+          must(method === 'GET' || method === 'POST', 'NOT_FOUND', '没有该教程操作。', 404);
+          if (path.endsWith('/guide')) return send(res,200,welcome.progress(actor,method==='POST'?b:undefined));
+          if (method==='POST') must(b && !Array.isArray(b) && Object.keys(b).length===0, 'WELCOME_EXAMPLE_FIXED', '示例只使用内置合成数据。', 400);
+          return send(res,200,welcome.sample(actor,method==='POST'));
+        }
         if (path === '/api/v1/workbench-tools' || path.startsWith('/api/v1/workbench-tools/')) {
           must(workbench && req.socket.remoteAddress === '127.0.0.1', 'NOT_FOUND', '该工作区工具仅在本机提供。', 404);
           owner(actor);

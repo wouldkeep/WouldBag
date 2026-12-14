@@ -11,12 +11,12 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Drawing;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("WouldBag 本机试用版安装程序")]
+[assembly: AssemblyTitle("WouldBag 入门试用版 R3安装程序")]
 [assembly: AssemblyDescription("Per-user offline installer for the isolated WouldBag review build")]
 [assembly: AssemblyCompany("WouldBag contributors")]
 [assembly: AssemblyProduct("WouldBag Local Review")]
-[assembly: AssemblyVersion("0.2.8.4")]
-[assembly: AssemblyFileVersion("0.2.8.4")]
+[assembly: AssemblyVersion("0.2.9.3")]
+[assembly: AssemblyFileVersion("0.2.9.3")]
 
 internal class Setup {
     [STAThread] static int Main(string[] args) {
@@ -116,17 +116,29 @@ internal class Setup {
             loc=p;
             Text=InstallPaths.Display+"安装程序";
             StartPosition=FormStartPosition.CenterScreen;
-            ClientSize=new Size(660,334);
+            ClientSize=new Size(660,406);
             FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;
             Font=new Font("Microsoft YaHei UI",10);
-            var heading=new Label{Text="安装 WouldBag 本机试用版",Font=new Font(Font.FontFamily,17,FontStyle.Bold),AutoSize=true,Left=26,Top=23};
+            var heading=new Label{Text="安装 WouldBag 入门试用版 R3",Font=new Font(Font.FontFamily,17,FontStyle.Bold),AutoSize=true,Left=26,Top=23};
             info=new Label{AutoSize=false,Left=27,Top=73,Width=603,Height=164,
-                Text="仅为当前 Windows 账户安装，不需要管理员权限。\r\n安装位置：%LOCALAPPDATA%\\Programs\\WouldBag-Local-Review\r\n试用数据：%LOCALAPPDATA%\\WouldBag-Local-Review-Data\r\n\r\n需要 .NET Framework 4.8 和 Microsoft Edge WebView2 Runtime。\r\n不导入原资料、不连接 NAS；本安装器不会下载运行时。"};
-            pg=new ProgressBar{Left=26,Top=251,Width=606,Height=14,Visible=false,Style=ProgressBarStyle.Marquee};
-            next=new Button{Text="安装",Left=437,Top=284,Width=91,Height=34};
-            close=new Button{Text="取消",Left=541,Top=284,Width=91,Height=34};
-            Controls.AddRange(new Control[]{heading,info,pg,next,close});AcceptButton=next;CancelButton=close;
+                Text="仅为当前 Windows 账户安装，不需要管理员权限。\r\n安装位置：%LOCALAPPDATA%\\Programs\\WouldBag-Practice-R3\r\n试用数据：%LOCALAPPDATA%\\WouldBag-Practice-R3-Data\r\n\r\n需要 .NET Framework 4.8 和 Microsoft Edge WebView2 Runtime。\r\n不导入原资料、不连接 NAS；本安装器不会下载运行时。"};
+            pg=new ProgressBar{Left=26,Top=321,Width=606,Height=14,Visible=false,Style=ProgressBarStyle.Marquee};
+            next=new Button{Text="安装",Left=437,Top=357,Width=91,Height=34};
+            close=new Button{Text="取消",Left=541,Top=357,Width=91,Height=34};
             string missing=MissingRequirement();
+            var check=new Label{Left=27,Top=231,Width=606,Height=32,
+                Text=missing==null?"前置检查通过：Windows x64、.NET Framework 和 WebView2。":"前置检查未通过；不会安装。"};
+            var webviewLink=new LinkLabel{Left=27,Top=267,Width=230,Height=30,Text="打开微软官方 WebView2 下载页"};
+            webviewLink.LinkClicked+=(s,e)=>{
+                try {Process.Start(new ProcessStartInfo("https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download"){UseShellExecute=true});}
+                catch {MessageBox.Show("未能打开浏览器。请用浏览器查找 Microsoft Edge WebView2 Runtime 官方下载页。",InstallPaths.Display);}
+            };
+            var copyHash=new Button{Left=270,Top=264,Width=176,Height=31,Text="复制 PowerShell 校验命令"};
+            copyHash.Click+=(s,e)=>{
+                try {Clipboard.SetText(@"Get-FileHash -LiteralPath '.\WouldBag-Practice-Setup-x64.exe' -Algorithm SHA256"); copyHash.Text="已复制校验命令";}
+                catch {MessageBox.Show("剪贴板不可用。从使用手册复制校验命令。",InstallPaths.Display);}
+            };
+            Controls.AddRange(new Control[]{heading,info,check,webviewLink,copyHash,pg,next,close});AcceptButton=next;CancelButton=close;
             if(missing!=null){info.Text=missing+"\r\n\r\n未安装任何试用版文件。";next.Enabled=false;close.Text="关闭";}
             close.Click+=(s,e)=>{if(!busy)Close();};
             next.Click+=async(s,e)=>{
@@ -135,7 +147,7 @@ internal class Setup {
                     Process.Start(new ProcessStartInfo(Path.Combine(loc.App,InstallPaths.Runner),launch){UseShellExecute=false});Close();return;
                 }
                 busy=true;next.Enabled=false;close.Enabled=false;pg.Visible=true;
-                try{await Task.Run(()=>Install(loc));done=true;info.Text="安装完成。可以从开始菜单打开「WouldBag 本机试用版」。\r\n\r\n卸载只移除试用版的程序与入口，试用数据默认保留。";next.Text="打开";
+                try{await Task.Run(()=>Install(loc));done=true;info.Text="安装完成。可以从开始菜单打开「WouldBag 入门试用版 R3」。\r\n\r\n卸载只移除试用版的程序与入口，试用数据默认保留。";next.Text="打开";
                     close.Text="完成";next.Enabled=true;
                 }
                 catch(Exception ex){info.Text="未安装："+ex.Message;next.Enabled=false;close.Text="关闭";}

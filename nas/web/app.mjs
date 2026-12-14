@@ -41,6 +41,8 @@ import { installChatGptPlan } from './chatgpt-plan-ui.mjs';
 import { installAiSettings } from './ai-settings-ui.mjs';
 import { installProjectKeyVault } from './project-key-vault-ui.mjs';
 import { installWorkbenchTools, trustChoice } from './workbench-tools-ui.mjs';
+import { installWelcome } from './welcome-guide.mjs';
+import { installPractice } from './practice-ui.mjs';
 import { installAssistant } from './assistant-ui.mjs';
 import { createAssistantRequest } from './assistant-request.mjs';
 import { installChatImport } from './chat-import-ui.mjs';
@@ -67,7 +69,7 @@ let token = nativeRemember?'':sessionStorage.getItem('wouldbag-token') || '';
 if(nativeRemember)sessionStorage.removeItem('wouldbag-token');
 let rememberedLogin=null,nativeBoundInstance='',loginWarning='';
 const invokeNative=(command,args)=>window.__TAURI__.core.invoke(command,args);
-function setToken(value){const changed=token!==value;token=value;activeEntryFilters={};runtimeStatus?.reset();if(nativeRemember||!value)sessionStorage.removeItem('wouldbag-token');else sessionStorage.setItem('wouldbag-token',value);if(changed)resetNavigation();if(changed)window.dispatchEvent(new Event('wouldbag-chat-scope-changed'));}
+function setToken(value){const changed=token!==value;if(changed)welcome.reset();token=value;activeEntryFilters={};runtimeStatus?.reset();if(nativeRemember||!value)sessionStorage.removeItem('wouldbag-token');else sessionStorage.setItem('wouldbag-token',value);if(changed)resetNavigation();if(changed)window.dispatchEvent(new Event('wouldbag-chat-scope-changed'));}
 function savedAccount(){try{const value=JSON.parse(localStorage.getItem('wouldbag-account')||'null');return value?.server===base?value.account:'';}catch{return '';}}
 async function forgetLogin({keepPreference=false,forgetAccount=false}={}){if(nativeRemember)await invokeNative('clear_saved_login');rememberedLogin=null;if(!keepPreference)localStorage.removeItem('wouldbag-remember-login');if(forgetAccount)localStorage.removeItem('wouldbag-account');}
 let identity = JSON.parse(localStorage.getItem('wouldbag-last-identity') || 'null');
@@ -310,8 +312,9 @@ async function connect() {
     if(nativeRemember&&!token){const restored=await restoreSavedLogin({server:base,load:()=>invokeNative('load_saved_login')});health=restored.health;loginWarning=restored.warning||'';if(restored.saved){rememberedLogin=restored.saved;nativeBoundInstance=restored.saved.instanceId;setToken(restored.saved.token);}}
     else health=await request('/health',{anonymous:true});
     workbenchAvailable=health.features?.includes('local-workbench-tools-v1')===true;
+    welcomeAvailable=health.features?.includes('guided-welcome-v1')===true;
     updateWorkbenchButtons();
-    if(!health.initialized)return login(true);
+    if(!health.initialized)return login(true,{setupRequiresToken:health.setupRequiresToken});
     if(nativeRemember&&token&&nativeBoundInstance!==health.instanceId){setToken('');nativeBoundInstance='';loginWarning='NAS 实例已经变化，请核对服务地址后重新登录。';return login(false);}
     const me=await request('/me');
     if (identity?.workspaceId !== me.workspaceId || identity?.recoveryGeneration !== me.recoveryGeneration || identity?.principalId !== me.principalId) resetNavigation();
@@ -319,32 +322,42 @@ async function connect() {
     researchCardsAvailable=health.features?.includes('research-cards-v1')===true;updateWorkbenchButtons();
     await loadList(cacheOnly,true,null,!studio?.initialHomeWanted); await draftCount();if(studio?.initialHomeWanted)await studio.show();officeEditor.sync();
     if(windowsLocal && workbenchAvailable && me.role==='owner')await workbench.trust({onboarding:true});
+    if(usableWelcome())void welcome.auto();
   } catch(e) {
     if(e.status===401&&windowsLocal)throw Error('本地会话已过期，请重新启动客户端；NAS 登录未改变');
     if(e.status===401){if(nativeRemember){const hadCredential=!!token;await forgetLogin({keepPreference:true});setToken('');nativeBoundInstance='';if(!loginWarning&&hadCredential)loginWarning='登录已到期或设备已撤销，请重新登录。';}return login(false);}
     connection(false);if(store&&canUseCachedRead(e)){cacheOnly=true;await loadList(true);await draftCount();}else if(!store)settings();else throw e;
   }
 }
-function login(setup=false){
-  const name=field('账户',nativeRemember?savedAccount():''),pass=field(setup?'设置密码（至少 12 个字符）':'密码','');pass.input.type='password';pass.input.autocomplete=setup?'new-password':'current-password';
+function login(setup=false,{setupRequiresToken}={}){
+  const localSignup=setup&&localPreview&&workbenchAvailable;
+  const showSetupCode=setup&&(!localSignup||setupRequiresToken!==false);
+  const name=field(localSignup?'本机账号名称':'账户',nativeRemember?savedAccount():''),pass=field(setup?(localSignup?'设置本机密码（至少 12 个字符）':'设置密码（至少 12 个字符）'):'密码','');pass.input.type='password';pass.input.autocomplete=setup?'new-password':'current-password';
   name.input.autocomplete='username';$('#connection').textContent='NAS 可用 · 等待登录';
-  const setupCode=field('管理员设置码（本机首次设置可留空）','');setupCode.input.type='password';
+  const setupCode=field(setupRequiresToken?'管理员设置码（必填）':'管理员设置码','');setupCode.input.type='password';
+  const codeOptions=showSetupCode?h('details',{class:'login-advanced'},h('summary',{},'高级选项 · 管理员设置码'),
+    h('p',{class:'muted'},setupRequiresToken?'该部署要求管理员设置码，请向部署管理员获取。':'仅在部署管理员提供设置码时填写。'),setupCode.el):null;
   const remember=h('input',{type:'checkbox'});remember.checked=localStorage.getItem('wouldbag-remember-login')==='1';
   const submit=h('button',{class:'primary',type:'submit'},setup?'建立知识库':'登录');
   const trust=setup&&workbenchAvailable?trustChoice(h,{onboarding:true}):null;
   const manual=h('a',{href:'./manual.html',target:'_blank',rel:'noopener noreferrer',class:'workbench-guide-link'},'打开使用手册');
-  const form=h('form',{},name.el,pass.el,trust?.panel,manual,...(setup?[setupCode.el]:[]),...(nativeRemember?[h('label',{class:'check'},remember,'在这台电脑上记住登录（7 天内）'),h('p',{class:'muted'},'记住账号，并由 Windows 加密保存可撤销的登录凭据。退出登录会清除凭据。')]:[]),loginWarning?h('p',{class:'muted',role:'status'},loginWarning):null,h('p',{class:'muted'},setup?(workbenchAvailable?'创建仅本机使用的所有者账户。':'建立 NAS 主库的所有者账户。'):'登录后读取 NAS 正式资料；本机草稿会继续保留。'),submit);
+  const form=h('form',{},localSignup?h('p',{class:'muted'},'只用于这份本机试用库，不是 Windows、ChatGPT 或其他平台登录。请为这里新建账号，不要复用其他平台密码。'):null,
+    name.el,pass.el,trust&&localSignup?h('p',{class:'muted'},'第一次使用，建议保留已选中的「最小权限（推荐）」，不影响手动整理资料。'):null,
+    trust?.panel,manual,codeOptions,...(nativeRemember?[h('label',{class:'check'},remember,'在这台电脑上记住登录（7 天内）'),h('p',{class:'muted'},'记住账号，并由 Windows 加密保存可撤销的登录凭据。退出登录会清除凭据。')]:[]),loginWarning?h('p',{class:'muted',role:'status'},loginWarning):null,h('p',{class:'muted'},setup?(workbenchAvailable?'创建仅本机使用的所有者账户。':'建立 NAS 主库的所有者账户。'):'登录后读取 NAS 正式资料；本机草稿会继续保留。'),submit);
   form.addEventListener('submit',e=>{e.preventDefault();if(submit.disabled)return;submit.disabled=true;dialog.guard({});run(async()=>{try{
     if(nativeRemember)await forgetLogin({keepPreference:true});
     if(trust&&!trust.confirmed())throw Error('请确认你选择的助手信任模式。');
-    if(setup)await request('/setup',{method:'POST',anonymous:true,data:{name:name.input.value,password:pass.input.value,setupToken:setupCode.input.value,
+    if(setup&&setupRequiresToken&&!setupCode.input.value.trim()){
+      codeOptions.open=true;setupCode.input.focus();throw Error('请输入部署管理员提供的设置码。');
+    }
+    if(setup)await request('/setup',{method:'POST',anonymous:true,data:{name:name.input.value,password:pass.input.value,...(showSetupCode?{setupToken:setupCode.input.value}:{}),
       ...(trust?{trustMode:trust.mode(),trustConfirmed:trust.confirmed()}:{})}});
     const r=await request('/login',{method:'POST',anonymous:true,data:{name:name.input.value,password:pass.input.value,device:nativeRemember?'Windows 客户端':navigator.userAgent.includes('Android')?'Android':'Windows / 网页'}});
     pass.input.value='';setToken(r.token);nativeBoundInstance=r.instanceId;loginWarning='';let saveWarning='';
     if(nativeRemember){localStorage.setItem('wouldbag-account',JSON.stringify({server:base,account:name.input.value}));if(remember.checked){try{const payload=savedLoginPayload({server:base,session:r,account:name.input.value});await invokeNative('save_saved_login',{payload});rememberedLogin=JSON.parse(payload);localStorage.setItem('wouldbag-remember-login','1');}catch{localStorage.removeItem('wouldbag-remember-login');saveWarning='本次已登录，但未能记住登录；下次启动需要重新登录。';}}else localStorage.removeItem('wouldbag-remember-login');}
     $('#dialog').close();await connect();if(saveWarning)notice(saveWarning,true);
   }finally{submit.disabled=false;if(form.isConnected)dialog.guard({});}});});
-  dialog.protected(setup?'首次设置':'登录 wouldbag',form,...(store?[button('先阅读本机缓存',async()=>{$('#dialog').close();cacheOnly=true;connection(false);await loadList(true);await draftCount();})]:[]),localPreview ? null : button('修改服务地址',settings));
+  dialog.protected(setup?(localSignup?'新建本机账号':'首次设置'):(localPreview?'登录本机知识库':'登录 WouldBag'),form,...(store?[button('先阅读本机缓存',async()=>{$('#dialog').close();cacheOnly=true;connection(false);await loadList(true);await draftCount();})]:[]),localPreview ? null : button('修改服务地址',settings));
   dialog.guard({required:setup || (localPreview && !identity), busy:()=>submit.disabled});
 }
 async function settings(initialTab='connection') {
@@ -505,7 +518,7 @@ async function openRecord(id,revision,paragraph,researchContext=null,backlogCont
   const meta=h('div',{class:'meta'},h('span',{class:'badge'},life[r.lifecycle]),h('span',{class:'badge'},privacy[r.privacy]),h('span',{class:'badge tabular'},'修订 v'+r.revision),...linkedProjectChips,...topicTagChips,...(r.machineTags||[]).map(t=>h('span',{class:'badge',title:t.rule+' · '+t.basis},t.label+' · 自动')),r.needsReview?h('span',{class:'badge warning'},'来源有更新 · 需要复核'):null);
   const backlogEligible = r.kind === 'project' && !r.deletedAt && !revision &&
     !fromCache && projectOwner();
-  const toolbar=h('div',{class:'toolbar reader-actions'},...(r.kind==='project'&&!fromCache&&!cacheOnly&&!backlogEligible?[button('阶段与研究版本',()=>research.project(r)),button('交付批次',()=>deliveries.project(r))]:[]),button('返回列表',returnToList),button('编辑内容',()=>editRecord(r),'primary'),button('新建关联笔记',()=>linkage.derive(r,'note')),...(r.kind==='note'&&!r.deletedAt?[button('形成知识',()=>linkage.derive(r,'knowledge'))]:[]),...(r.kind==='knowledge'&&!r.deletedAt?[button('用于成果',()=>linkage.derive(r,'output'))]:[]),button('查看版本',()=>versions(r)),button('提交审核',async()=>{await request('/entries/'+r.id+'/review',{method:'POST',data:{},key:crypto.randomUUID()});notice('已加入待审中心');}),button('⋯ 管理',()=>showMenu([r])),button(r.deletedAt?'恢复':'移入回收站',()=>confirmTrash([r])));
+  const toolbar=h('div',{class:'toolbar reader-actions'},...(r.kind==='project'&&!fromCache&&!cacheOnly&&!backlogEligible?[button('阶段与研究版本',()=>research.project(r)),button('交付批次',()=>deliveries.project(r))]:[]),button('返回列表',returnToList),button('编辑内容',()=>editRecord(r),'primary'),button('新建关联笔记',()=>linkage.derive(r,'note')),...(r.kind==='note'&&!r.deletedAt?[button('形成知识',()=>linkage.derive(r,'knowledge'))]:[]),...(r.kind==='knowledge'&&!r.deletedAt?[button('用于成果',()=>linkage.derive(r,'output'))]:[]),(() => {const b=button('查看版本',()=>versions(r));if(r.provenance?.builtInExample==='wouldbag-onboarding-v1'&&r.kind==='note')b.dataset.welcomeVersions='';return b;})(),button('提交审核',async()=>{await request('/entries/'+r.id+'/review',{method:'POST',data:{},key:crypto.randomUUID()});notice('已加入待审中心');}),button('⋯ 管理',()=>showMenu([r])),button(r.deletedAt?'恢复':'移入回收站',()=>confirmTrash([r])));
   if(backlogEligible)toolbar.append(button('打包项目 ZIP',()=>openProjectPackage(r.id)));
   if (r.kind === 'project' && r.projectPurpose) meta.append(h('span', { class: 'badge' }, purposeLabels[r.projectPurpose]));
   if (backlogEligible && windowsLocal && technologyAvailable) toolbar.append(button('项目用途与别名', () =>
@@ -652,6 +665,7 @@ async function openRecord(id,revision,paragraph,researchContext=null,backlogCont
     h('div', { class: 'document-heading' }, h('span', { class: 'document-kind' }, icon(r.kind), labels[r.kind] || '内容'), title, meta),
     missingOriginal ? h('p', { class: 'error', role: 'status', 'data-missing-original': 'true' }, missingOriginal) : null,
     fromCache ? h('p', { class: 'muted', role: 'status' }, '正在阅读本机保存的版本；修改会先保存为草稿，登录后再提交。') : null,
+    welcomeProjectShortcuts(r),
     ...(backlogPanel ? [backlogPanel.body] : overview),
   ];
   reader.replaceChildren(...readerContents.filter(Boolean));
@@ -926,7 +940,9 @@ async function importDialog(droppedFiles=[],copyOnly=false){
     list.querySelectorAll('button').forEach(b=>b.disabled=importQueue.running);
   };
   importQueue.onChange=render;if(droppedFiles?.length)add(droppedFiles);render();
-  dialog('批量导入资料',drop,file,h('p',{class:'muted'},'浏览器导入上传副本，保留电脑源文件。要在入库后移入系统回收站，请使用 Windows 本地库的托管导入。相同项目与用途的重复项不再新建；新项目或用途保留独立记录，底层原件复用。'),purpose.el,summary,start,list,button('查看资料库',async()=>{if(importQueue.running)throw Error('请等待当前批次完成');$('#dialog').close();await loadList();}));
+  const exampleAction=usableWelcome()?button('试读内置资料',()=>openWelcomeExample('resourceId'),'secondary'):null;
+  if(exampleAction)exampleAction.id='welcome-import-example';
+  dialog('批量导入资料',exampleAction,drop,file,h('p',{class:'muted'},'浏览器导入上传副本，保留电脑源文件。要在入库后移入系统回收站，请使用 Windows 本地库的托管导入。相同项目与用途的重复项不再新建；新项目或用途保留独立记录，底层原件复用。'),purpose.el,summary,start,list,button('查看资料库',async()=>{if(importQueue.running)throw Error('请等待当前批次完成');$('#dialog').close();await loadList();}));
   dialog.guard({busy:()=>importQueue.running});
 }
 function askDialog(selection) { return assistant.open(selection); }
@@ -964,7 +980,15 @@ const assistant=installAssistant({h,button,scope:assistantScope,getSources:()=>c
   jobs:()=>request('/jobs'),openRecord,openSettings:aiSettings,native:nativeRemember,
   onOpenPalette:()=>commandPalette?.open(),
   onOpenReviews:()=>aiHub?.show('reviews'),
-  openWorkspaceTools:async()=>{await flushEditor();await workbench.open();},
+  openWorkspaceTools:async()=>{
+    await flushEditor();
+    if(welcome.teaching('assistant')){
+      const ids=await welcome.example();
+      if(!ids)throw Error('请先准备合成示例。');
+      return workbench.open({lesson:{projectId:ids.projectId,op:'search'}});
+    }
+    await workbench.open();
+  },
   fullscreenWindow:enabled=>invokeNative('set_reader_fullscreen',{enabled})});
 async function exitDesktop(){await flushEditor();await invokeNative('exit_desktop');}
 if(nativeRemember){
@@ -975,7 +999,101 @@ if(nativeRemember){
 }
 const paperReader=installPaperReader({h,button,dialog,field,notice,request,invoke:invokeNative,readAsset:readAssetBlob,
   native:()=>nativeRemember,historyStore:()=>store,openNote:id=>openRecord(id),canWrite:canWritePaperNote,chatGpt,openAiSettings:aiSettings});
-installLayout({invoke:invokeNative,native:nativeRemember,notice});
+const workspaceLayout=installLayout({invoke:invokeNative,native:nativeRemember,notice});
+let welcomeAvailable=false,guideOwnsAssistant=false;
+function usableWelcome(){return welcomeAvailable&&localPreview&&!cacheOnly&&identity?.role==='owner';}
+function welcomeScope(){return identity?JSON.stringify([base,identity.workspaceId,identity.recoveryGeneration,identity.principalId]):'';}
+function cleanWelcomeDialog(){
+ const active=$('#dialog');
+ if(!active.open)return true;
+ if(!dialog.mayLeave())return false;
+ active.close();return true;
+}
+async function navigateWelcomeExample(ids,recordKey=null,search=''){
+ if(!ids)throw Error('请先准备内置合成示例。');
+ if(!cleanWelcomeDialog())throw Error('请先处理当前弹窗中的操作或草稿。');
+ await flushEditor();libraryViewMode='list';kind='';activeEntryFilters={};
+ const projectPicker=$('#project-filter');$('#query').value='';
+ await loadList(false,true,null,false);
+ if(![...projectPicker.options].some(o=>o.value===ids.projectId))throw Error('示例项目当前不可用。');
+ projectPicker.value=ids.projectId;$('#query').value=search;
+ await loadList(false,false,null,false);
+ if(recordKey)await openRecord(ids[recordKey]);
+}
+async function openWelcomeExample(recordKey='projectId'){
+ if(!cleanWelcomeDialog())return;
+ const ids=await welcome.example(true);
+ return navigateWelcomeExample(ids,recordKey);
+}
+async function ensureWelcome(name,{ids}={}){
+ if(name==='unlock'){
+  workspaceLayout.restoreAfterGuide();
+  if(guideOwnsAssistant){guideOwnsAssistant=false;await assistant.minimizeForGuide();}
+  return true;
+ }
+ if(name==='storage'){await settings('storage');return true;}
+ if(name==='clean')return cleanWelcomeDialog();
+ if(!cleanWelcomeDialog())throw Error('请先处理当前弹窗中的操作或草稿。');
+ if(name==='home'){await studio.show();return true;}
+ if(name==='sidebar'){
+  if(guideOwnsAssistant){guideOwnsAssistant=false;await assistant.minimizeForGuide();}
+  workspaceLayout.revealForGuide();return true;
+ }
+ if(name==='sample-resource')return navigateWelcomeExample(ids,'resourceId');
+ if(name==='sample-search')return navigateWelcomeExample(ids,null,'虚构');
+ if(name==='sample-history'){
+  await navigateWelcomeExample(ids,'noteId');
+  const versions=$('[data-welcome-versions]');
+  if(versions?.closest('details'))versions.closest('details').open=true;
+  return true;
+ }
+ if(name==='sample-assistant'){
+  await navigateWelcomeExample(ids,'projectId');
+  guideOwnsAssistant=true;
+  return assistant.minimizeForGuide();
+ }
+ if(name==='sample-tasks'){
+  await navigateWelcomeExample(ids,'projectId');
+  await workbench.open({lesson:{projectId:ids.projectId,op:'tasks'}});
+  return true;
+ }
+}
+const welcome=installWelcome({request,scope:welcomeScope,available:usableWelcome,ensure:ensureWelcome,onFinish:showWelcomeFinish,report:m=>notice(m,true)});
+const gettingStarted=installPractice({h,button,field,dialog,request,scope:welcomeScope,available:usableWelcome,
+ showRecord:(projectId,recordId)=>navigateWelcomeExample({projectId,recordId},'recordId')});
+async function openGettingStarted(){
+ if(!cleanWelcomeDialog())return;
+ await flushEditor();
+ if(usableWelcome())return gettingStarted.open();
+}
+async function showWelcomeFinish(){
+ if(!usableWelcome()||!cleanWelcomeDialog())return;
+ dialog('新手教程已结束',
+   h('p',{},'刚才的指引和任务、助手模拟不会替你提交资料。现在可以自愿做一次真实的本机练习，或直接回工作台。'),
+   h('p',{class:'muted'},'路径：新建我的项目 → 导入合成文件 → 搜到它 → 保存一条关联笔记。每一步由你自己确认。以后可从首页或设置重新打开。'),
+   h('div',{class:'wb-header-actions'},button('开始动手练习',openGettingStarted,'primary'),
+   button('先回工作台',async()=>{ $('#dialog').close();await studio.show();},'secondary')));
+}
+function welcomeProjectShortcuts(record){
+ if(!usableWelcome()||record.kind!=='project'||record.deletedAt||record.provenance?.builtInExample!=='wouldbag-onboarding-v1')return null;
+ const jump=key=>async()=>{
+  const ids=await welcome.example();
+  if(ids?.projectId!==record.id)throw Error('该内置合成示例已不可用。');
+  if(key==='taskId')return workbench.open({lesson:{projectId:ids.projectId,op:'tasks'}});
+  return navigateWelcomeExample(ids,key);
+ };
+ return h('section',{class:'wb-welcome-callout','aria-label':'示例工作流'},
+  h('div',{},h('h2',{},'用三步走完示例'),h('p',{},'这是合成资料；不读取电脑上的其他项目。')),
+  h('div',{class:'wb-header-actions'},
+   button('读示例资料',jump('resourceId'),'secondary'),button('看示例笔记',jump('noteId'),'secondary'),button('查看示例任务',jump('taskId'),'secondary')));
+}
+function homeWelcomeCallout(){
+ if(!usableWelcome())return null;
+ const open=button('打开示例项目',()=>openWelcomeExample(),'primary');open.id='welcome-example';
+ const learn=button('新手教程',()=>welcome.open(),'secondary');
+ const practice=button('入门动手练习',openGettingStarted,'secondary');practice.id='welcome-practice-home';
+ return h('section',{class:'wb-welcome-callout','aria-label':'从示例开始'},h('div',{},h('h2',{},'没有资料也能开始'),h('p',{},'在一个独立的合成项目里，读资料、看笔记版本，再检查任务。')),h('div',{class:'wb-header-actions'},open,learn,practice));
+}
 const annotationLinks=installAnnotationLinks({h,button,dialog,request,openRecord,bindEntryFolder,openVersion:id=>research.version(id)});
 runtimeStatus=installRuntimeStatus({h,button,dialog,request,getScope:()=>[base,token,identity?.workspaceId,identity?.recoveryGeneration].join(':'),
   getMcpAccess: async () => {
@@ -1036,7 +1154,7 @@ $('#appearance').onclick=()=>run(async()=>{await flushEditor();return nativeReme
 $('#appearance').prepend(icon('layers'));
 if(!nativeRemember){let saved={};try{saved=JSON.parse(localStorage.getItem(appearanceKey)||'{}');}catch{}applyAppearance(saved.appearance);}
 if(nativeRemember)window.__TAURI__.event.listen('wouldbag-files-dropped',()=>run(()=>workspace.acceptDropped()));
-studio=installStudio({onVisit:visitPage,onEnter:()=>leaveAllHubs('studio'),h,button,request,notice,flushEditor,openVersion:id=>research.version(id),openStages:r=>research.project(r),createProject:()=>editNew({kind:'project',type:'project'}),createNote:()=>editNew(),importFiles:importDialog,getScope:()=>identity?workspaceCacheKey(windowsLocal?'windows-local':base,identity):'unconnected',getDraftCount:async()=>store?(await store.list('draft')).length:0,canUseBacklog:projectOwner,onContextSync:ctx=>assistant?.syncAppContext(ctx),goKind:async next=>{await flushEditor();libraryViewMode='list';kind=next;$('#query').value='';$('#project-filter').value='';await loadList();},goProjects:()=>projectsHub?.show(),goMatrix:openMatrixView,goIdeas:()=>ideas?.show(),goAiHub:tab=>aiHub?.show(tab),openClassification:()=>classificationReview.dashboard(),captureIdea:()=>ideas?.capture(),openProjectBacklog:async id=>{await flushEditor();libraryViewMode='list';kind='project';$('#query').value='';$('#project-filter').value='';await loadList(cacheOnly,true,null,false);await openRecord(id,undefined,undefined,null,{showBacklog:true});},openProjectTask:async(id,taskId)=>{await flushEditor();libraryViewMode='list';kind='project';$('#query').value='';$('#project-filter').value='';await loadList(cacheOnly,true,null,false);await openRecord(id,undefined,undefined,null,{showBacklog:true,taskId});},openRecord:async id=>{await flushEditor();libraryViewMode='list';kind='';$('#query').value='';$('#project-filter').value='';await loadList(cacheOnly,true,null,false);await openRecord(id);}});
+studio=installStudio({onVisit:visitPage,onEnter:()=>leaveAllHubs('studio'),h,button,request,notice,flushEditor,openVersion:id=>research.version(id),openStages:r=>research.project(r),createProject:()=>editNew({kind:'project',type:'project'}),createNote:()=>editNew(),importFiles:importDialog,welcomeCallout:homeWelcomeCallout,getScope:()=>identity?workspaceCacheKey(windowsLocal?'windows-local':base,identity):'unconnected',getDraftCount:async()=>store?(await store.list('draft')).length:0,canUseBacklog:projectOwner,onContextSync:ctx=>assistant?.syncAppContext(ctx),goKind:async next=>{await flushEditor();libraryViewMode='list';kind=next;$('#query').value='';$('#project-filter').value='';await loadList();},goProjects:()=>projectsHub?.show(),goMatrix:openMatrixView,goIdeas:()=>ideas?.show(),goAiHub:tab=>aiHub?.show(tab),openClassification:()=>classificationReview.dashboard(),captureIdea:()=>ideas?.capture(),openProjectBacklog:async id=>{await flushEditor();libraryViewMode='list';kind='project';$('#query').value='';$('#project-filter').value='';await loadList(cacheOnly,true,null,false);await openRecord(id,undefined,undefined,null,{showBacklog:true});},openProjectTask:async(id,taskId)=>{await flushEditor();libraryViewMode='list';kind='project';$('#query').value='';$('#project-filter').value='';await loadList(cacheOnly,true,null,false);await openRecord(id,undefined,undefined,null,{showBacklog:true,taskId});},openRecord:async id=>{await flushEditor();libraryViewMode='list';kind='';$('#query').value='';$('#project-filter').value='';await loadList(cacheOnly,true,null,false);await openRecord(id);}});
 ideas=installIdeas({onVisit:visitPage,h,button,field,selectField,dialog,notice,request,download,flushEditor,leaveStudio:()=>leaveAllHubs('ideas'),getScope:()=>identity?workspaceCacheKey(windowsLocal?'windows-local':base,identity):'unconnected',
   openProject:async (id,taskId)=>{ideas.leave();await loadList(cacheOnly,true,null,false);await openRecord(id,undefined,undefined,null,taskId?{showBacklog:true,taskId}:null);},
   canUseTechnology:()=>windowsLocal&&technologyAvailable&&projectOwner(),canValidate:()=>windowsLocal&&ideaValidationAvailable&&projectOwner()});
@@ -1166,7 +1284,7 @@ settingsHub=installSettingsHub({
   getState:()=>({
     nativeRemember,windowsLocal,isOnline,cacheOnly,identity,rememberedLogin,base,localPreview,
     isOwner:isSignedInOwner(),
-    projectOwner:projectOwner(),
+    projectOwner:projectOwner(),welcomeAvailable:usableWelcome(),
     serverValue:windowsLocal?localStorage.getItem('wouldbag-server')||DEFAULT_NAS_ORIGIN:base||(nativeRemember?DEFAULT_NAS_ORIGIN:''),
   }),
   onSaveNasServer:async raw=>{
@@ -1181,7 +1299,7 @@ settingsHub=installSettingsHub({
   openDevices:devices,
   openAutomation:automationSettings,
   openLogin:()=>login(false),
-  openBackup:backupSettings,
+  openBackup:backupSettings,openWelcome:()=>welcome.open(),openPractice:openGettingStarted,
   openCloudDrive:cloudDriveUi,
   openLegacyMigration:()=>openLegacyMigration({h,button,dialog,invoke:invokeNative,onDone:async()=>{await loadList();}}),
   openExportData:exportData,
@@ -1228,7 +1346,7 @@ commandPalette=installCommandPalette({
 $('#studio-nav').onclick=()=>run(()=>studio.show());
 $('#new').onclick=()=>run(()=>{
  const choices=[['note','note','笔记','记录判断，并保留引用来源。'],['project','project','研究项目','组织阶段、资料与固定版本。'],['resource','reference','资料说明','添加一条资料记录或来源线索。'],['knowledge','concept','知识条目','先保存为候选，再逐步核对。'],['output','output','成果记录','记录交付内容与对应证据。'],['inbox','reference','收件记录','先留下线索，稍后整理。']];
- dialog('新建内容',h('div',{class:'new-content-grid'},...choices.map(([kind,type,title,description])=>{const b=button('',()=>{$('#dialog').close();return editNew({kind,type,projectIds:$('#project-filter').value?[$('#project-filter').value]:[]});},'new-content-choice');b.setAttribute('aria-label',title);b.append(icon(kind),h('span',{},h('strong',{},title),h('small',{},description)));return b;})),button('从本机导入资料',importDialog,'secondary'),
+ dialog('新建内容',h('div',{class:'new-content-grid'},...choices.map(([kind,type,title,description])=>{const b=button('',()=>{$('#dialog').close();return editNew({kind,type,projectIds:$('#project-filter').value?[$('#project-filter').value]:[]});},'new-content-choice');b.setAttribute('aria-label',title);if(kind==='note')b.dataset.welcomeNote='';if(kind==='project')b.dataset.welcomeProject='';b.append(icon(kind),h('span',{},h('strong',{},title),h('small',{},description)));return b;})),button('从本机导入资料',importDialog,'secondary'),
     !STANDALONE_RELEASE && windowsLocal && identity?.role === 'owner' && !cacheOnly ? projectBacklog.buttonForImport() : null);
 });
 let startingWorkspace=false;

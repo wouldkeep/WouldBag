@@ -8,7 +8,7 @@ import {
 export function installSettingsHub({
   h, button, field, dialog, closeDialog, notice,
   getState, onSaveNasServer, openLocalWorkspace, openLocalSettings, openDevices,
-  openAutomation, openLogin, openBackup, openCloudDrive, openLegacyMigration,
+  openAutomation, openLogin, openBackup, openCloudDrive, openLegacyMigration, openWelcome, openPractice,
   openExportData, openAiSettings, openVault, openGeneralAi, openMcpSettings, openPermissionCenter,
   openAgentRegistrationCenter, openCostStatisticsCenter,
   openAppearance, openDaily, openRuntimeStatus, installCodex,
@@ -48,6 +48,15 @@ export function installSettingsHub({
     const addNodes = (...items) => content.append(...items.filter(Boolean));
 
     if (activeTab === 'connection') {
+      if(s.welcomeAvailable&&openWelcome){
+        const guide=button('新手教程 / 任选章节',openWelcome,'primary');
+        guide.id='welcome-settings';
+        addNodes(h('section',{class:'wb-settings-group'},
+          h('h3',{},'学习 WouldBag'),
+          row('新手教程','重新观看、选模块或从上次暂停的地方继续。',guide),
+          openPractice?row('入门动手练习','用合成文件完成一次项目、导入、搜索和关联笔记。可在这里继续上次练习。',
+            (()=>{const p=button('打开入门动手练习',openPractice,'secondary');p.id='welcome-practice-settings';return p;})()):null));
+      }
       const server = field('NAS 主库服务地址', s.serverValue);
       server.input.placeholder = 'https://nas.example.invalid';
       const saveNas = button('保存并连接 NAS', () => onSaveNasServer(server.input.value), 'primary');
@@ -92,7 +101,7 @@ export function installSettingsHub({
         h('section', { class: 'wb-settings-group' },
           h('h3', {}, '备份与云盘同步'),
           s.identity ? row('完整备份与恢复检查', '生成含数据库、修改历史和原件的一致性备份，并查看内建隔离恢复检查状态。',
-            button('备份与恢复状态', openBackup, 'primary')) : null,
+            (() => {const b=button('备份与恢复状态',openBackup,'primary');b.id='welcome-backup-status';return b;})()) : null,
           s.nativeRemember && s.windowsLocal && s.identity?.role === 'owner' && !s.cacheOnly
             ? row('云盘同步 · 百度网盘 / OneDrive', '定期将当前本地库快照发布至本机云盘同步目录或从快照恢复。',
               button('配置云盘同步', openCloudDrive, 'secondary')) : null,

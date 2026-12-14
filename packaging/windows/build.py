@@ -60,7 +60,7 @@ for name in files:
  if name in ('client/importer/local-reader.mjs','nas/web/office-preview.mjs','nas/web/paper-reader.mjs'):
   b=b.replace(b'useSystemFonts:false',b'useSystemFonts:true')
  if name=='nas/web/build-info.mjs':
-  b=b.replace(b'0.2.8-rc16.workspace.3', b'0.2.8-review.4').replace(b'local source preview',b'Windows x64 local trial')
+  b=b.replace(b'0.2.9-review.3', b'0.2.9-review.3').replace(b'local source preview',b'Windows x64 local trial')
  appput(name,b)
 appput('launch-review.mjs',(project/'launch-review.mjs').read_bytes())
 
@@ -119,7 +119,7 @@ with zipfile.ZipFile(sdk) as z:
  for n in ('LICENSE','NOTICE'):put('notices/WebView2-SDK-'+n+'.txt',z.read(n+'.txt'))
 put('notices/WouldBag-MIT.txt',clone_blob('LICENSE'))
 put('notices/INSTALL-BUILD.txt',f"""WouldBag local review, Windows x64
-Builder format: 0.2.8-review.4
+Builder format: 0.2.9-review.3
 MIT source license: WouldBag-MIT.txt. A local trial; check the accompanying delivery receipt and verify the actual Windows signature.
 Node v24.24.0 Win x64: official Node distribution; only node.exe and the complete
 combined upstream licensing file are included, not npm/corepack. ZIP SHA-256:
@@ -168,7 +168,7 @@ def items():
   yield n,p
 rows=dict(items())
 assert len(rows)==len({n.casefold() for n in rows})
-assert sum(n.startswith('app/nas/web/manual-images/') for n in rows)==12
+assert sum(n.startswith('app/nas/web/manual-images/') for n in rows)==13
 put('PACKAGE-MANIFEST.sha256',''.join(sha(p.read_bytes())+'  '+n+'\n' for n,p in sorted(rows.items())).encode('ascii'))
 rows.update(dict(items()))
 bundle=r/'payload.zip'
@@ -178,7 +178,7 @@ with zipfile.ZipFile(bundle,'w') as z:
   z.writestr(f,p.read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=8)
 digest=r/'PayloadDigest.cs'
 digest.write_text('internal static class PayloadDigest { internal const string Value="'+sha(bundle.read_bytes())+'"; }\n',encoding='ascii')
-exe=r/'WouldBag-Setup-x64.exe'
+exe=r/'WouldBag-Practice-Setup-x64.exe'
 cs(exe,['/reference:System.IO.Compression.dll','/resource:'+str(bundle)+',WouldBag.Review.Payload,private'],
    [project/'InstallPaths.cs',project/'Setup.cs',digest])
 (r/'build-result.json').write_text(json.dumps({'file':exe.name,'bytes':exe.stat().st_size,'sha256':sha(exe.read_bytes()),

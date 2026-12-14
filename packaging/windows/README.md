@@ -1,6 +1,6 @@
 # Windows x64 本机试用安装器：开发者构建
 
-这套包装源码使用 Windows x64 的 .NET Framework 4.x C# 编译器、WinForms 和 WebView2 SDK。它生成隔离试用版，不是生产迁移或 NAS 客户端。普通账户可运行；安装与预览不要求管理员权限。已安装的 .NET Framework 4.8+ 与 Microsoft Edge WebView2 Evergreen Runtime 是运行前置条件，不随本包重新分发。此仓只有源码，不另附可执行文件、签名证书或生产数据。
+这套包装源码使用 Windows x64 的 .NET Framework 4.x C# 编译器、WinForms 和 WebView2 SDK。它生成隔离试用版，不是生产迁移或 NAS 客户端。普通账户可运行；安装与预览不要求管理员权限。已安装的 .NET Framework 4.8+ 与 Microsoft Edge WebView2 Evergreen Runtime 是运行前置条件，不随本包重新分发。Git 源码历史不包含可执行文件、签名证书或生产数据。发布页中另有明确标注的 Windows x64 未签名试用预发布。
 
 ## 输入与可重复验证
 
@@ -23,4 +23,4 @@ python packaging/windows/build.py --cache CACHE_DIR --node-zip NODE_X64_ZIP --sd
 
 输出的安装程序默认不是公开发行件。只能用合成工作区验收，不覆盖同名安装。解释器只绑定回环，工作台访问由原生应用内的临时能力限制，试用包拒绝启用云模型和生产接入。卸载只删除专属程序入口，保留独立试用数据。
 
-正式发行需要已授权且可公开显示的项目发行者、公开可信的 Authenticode 证书及 RFC 3161 的 SHA-256 时间戳。正式签名后再独立验证发行者、签名链、时间戳、解包清单和哈希。构建时生成的哈希不是签名，签名会改变文件字节；不要以自签名或信任根变更来代替公开可信签名。参见 [Microsoft SignTool](https://learn.microsoft.com/windows/win32/seccrypto/signtool)。签名后也不能保证 SmartScreen 不提示。
+可信签名的正式发行需要已授权且可公开显示的项目发行者、公开可信的 Authenticode 证书及 RFC 3161 的 SHA-256 时间戳。正式签名后再独立验证发行者、签名链、时间戳、解包清单和哈希。构建时生成的哈希不是签名，签名会改变文件字节；不要以自签名或信任根变更来代替公开可信签名。参见 [Microsoft SignTool](https://learn.microsoft.com/windows/win32/seccrypto/signtool)。签名后也不能保证 SmartScreen 不提示。

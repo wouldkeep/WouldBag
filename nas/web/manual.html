@@ -13,43 +13,80 @@
 <header class="mast">
   <div><span class="badge">WouldBag · Windows x64 本机试用版</span>
   <h1>WouldBag 使用手册</h1>
-  <p>从 EXE 安装、建立独立试用库，再用合成项目试用助手和 MCP。手册可离线阅读。</p>
-  <small>安装版与源码说明 · Windows 11 x64 实测 · 2026-12-14</small></div>
+  <p>先完成本机教程和内置合成项目，不需要准备文件、不需要 MCP，也不需要登录其他平台。</p>
+  <small>入门试用预发布 0.2.9-review.3 · Windows x64 本机试用版与源码说明</small></div>
   <a class="back" href="./">返回工作台</a>
 </header>
 <div class="layout">
 <nav aria-label="目录">
- <a href="#install">01 安装与启动</a><a href="#start">02 首次设置与手册</a>
+ <a href="#quick">先看：开箱即可用</a><a href="#install">01 安装与启动</a><a href="#start">02 新建本机账号</a><a href="#practice-guide">02a 入门动手练习</a>
  <a href="#trust">03 信任及撤回</a><a href="#assistant">04 AI 助手管理</a>
  <a href="#mcp">05 选接入方式</a><a href="#chatgpt">06 ChatGPT</a><a href="#claude">07 Claude</a>
  <a href="#gemini">08 Gemini</a><a href="#dsh">09 DSH</a><a href="#check">10 验证与排查</a>
  <a href="#remove">11 卸载与保留数据</a><a href="#developer">开发者附录</a>
 </nav>
 <main id="main">
+<section id="quick">
+ <span class="kicker">先开始，再决定是否接入</span>
+ <h2>离线可用的本机工作台</h2>
+ <p>创建账户后，新试用库会自动打开新手教程。跟着箭头点高亮按钮，其余工作区临时锁定。可「跳过本模块」「跳过全部」或「稍后继续」，Esc 也能暂停。以后打开「设置与系统」→「新手教程 / 任选章节」，可重看任意一节。已有库不会因为升级自动弹出。</p>
+ <p>不想看教程也可以直接在首页点<strong>「打开示例项目」</strong>。示例自带 Markdown 资料、两版观察笔记和复核任务，全部是合成内容，不必上传你自己的文件。重复打开只回到同一个示例。</p>
+ <p><strong>默认最小权限已经够用：</strong>可人工新建项目、导入资料、编辑提交笔记；本机助手可读你选的项目。写入优先用真实编辑器，不要为了试用提高信任或开外部模型。教程只在演示中预演归档和恢复，不替你改备份、信任或费用。</p>
+ <figure><img src="./manual-images/tutorial-desktop.png" width="1366" height="820" loading="lazy" alt="工作台教程高亮打开示例项目按钮，其他区域呈灰色"><figcaption>早期试用版实拍，教程交互与 R3 一致：箭头指向高亮按钮，其他工作区临时不可操作。</figcaption></figure>
+ <figure><img src="./manual-images/tutorial-narrow.png" width="375" height="720" loading="lazy" alt="窄屏上的工作台导航步骤，箭头与高亮目标和教程卡分开"><figcaption>早期试用版窄屏实拍：优先保证点得到当前目标。提示可滚动，支持触摸、Tab 和 Esc。</figcaption></figure>
+ <p class="callout"><strong>MCP 是另一条路。</strong>只有想核对外部客户端的合成只读接入，才需要看<a href="#mcp">MCP 演练</a>；Windows 本机的常用功能和教程完全不依赖它。EXE 不提供连接真实工作区的公网 MCP。</p>
+</section>
 <section id="install">
  <span class="kicker">01 · Windows 安装版</span>
- <h2>安装与启动</h2>
- <p class="status">这个版本是 Windows x64 本机隔离试用版，不是更新现有 WouldBag 的安装器。只给当前 Windows 账户安装，不要以管理员身份运行。</p>
- <p class="callout"><strong>预发布未签名：</strong>本次 Windows x64 预发布没有 Authenticode 签名；Windows SmartScreen、Smart App Control 或单位的安全策略可能警告或阻止。不要关闭或绕过安全控制。受管电脑或正式资料请等待可信签名版。 SHA-256 不是发布者签名。</p>
+ <h2>先核对安装件，再安装与打开</h2>
+ <p class="status">这个 Windows x64 入门试用版只安装给当前 Windows 账户，与正式 WouldBag、旧试用版和 NAS 分开。不要以管理员身份运行。需要 .NET Framework 4.8 或更新的 4.x，以及 <a href="https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download" target="_blank" rel="noopener noreferrer">Microsoft Edge WebView2 Evergreen Runtime</a>；已在 Windows 11 x64 验收。</p>
+ <p class="callout"><strong>这份 Windows x64 预发布没有 Authenticode 签名。</strong> 如果 SmartScreen、Smart App Control 或单位安全策略警告或拦截，请停下，不要关闭、修改或绕过它。哈希一致只表示文件字节与当次交付一致，不证明是谁发布的。受管电脑或正式数据，请等待可信签名版。</p>
+ <h3>1. 从资源管理器找到校验入口</h3>
  <ol>
-  <li><strong>先查前置条件和来源。</strong>使用 64 位 Windows x64，需 <strong>.NET Framework 4.8 或更新的 4.x</strong> 和 <strong>Microsoft Edge WebView2 Evergreen Runtime</strong>。实测 Windows 11 x64，其他版本未实测。WebView2 是运行环境，不只是安装 Edge 浏览器；若缺少请用 <a href="https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download" target="_blank" rel="noopener noreferrer">微软官方 WebView2 下载页</a>的 x64 独立安装程序。WouldBag 安装器不会下载任何组件；Node.js 已内带，不需另外安装才能打开 WouldBag。</li>
-  <li><strong>核对安装文件。</strong>只从可信渠道取得 <code>WouldBag-Setup-x64.exe</code>。把文件算出的 SHA-256 与同次交付的校验单比较。若交付标注「已签名」，还应在文件属性的「数字签名」检查签名有效且发布者与声明一致；若交付标注未签名，哈希只能核对文件是否和校验单一致，不能证明发布者身份。遇 Windows 安全策略拦截请停下来，不要关闭或绕过防护。</li>
-  <li><strong>双击 EXE。</strong>安装窗口显示用途和目录：程序在 <code>%LOCALAPPDATA%\Programs\WouldBag-Local-Review</code>，试用数据在 <code>%LOCALAPPDATA%\WouldBag-Local-Review-Data</code>。这是环境变量写法，不是账户名；不支持在安装器中改目录。核对后点底部「安装」，右边是「取消」。试用版不导入原资料、不连 NAS、不注册开机启动；已有同名试用安装时不会覆盖。</li>
-  <li><strong>安装完成后启动。</strong>在同一窗口底部点「打开」即刻启动，或点「完成」仅退出安装器。下次从 Windows「开始」搜索并打开 <strong>WouldBag 本机试用版</strong>，不要误选现有正式版。若已安装较旧的同名试用版，请先看<a href="#remove">卸载与保留数据</a>。</li>
+  <li>先把 <code>WouldBag-Practice-Setup-x64.exe</code> 和 <code>SHA256SUMS.txt</code> 放在同一个普通文件夹。在 Windows 文件资源管理器打开这个文件夹，确认能看到这两个文件。先不要双击 EXE。</li>
+  <li>按 <kbd>Alt</kbd> + <kbd>D</kbd> 选中窗口上方的<strong>地址栏</strong>（不是右边搜索框）；输入 <code>powershell</code>，按 Enter。PowerShell 打开后，确认 <code>PS</code> 提示后显示的是这份安装文件所在文件夹。若系统不允许打开 PowerShell，不改系统策略。</li>
+  <li>粘贴下面第一条，再按 Enter。把返回 <strong>Hash</strong> 一栏的 64 位十六进制数，与 <code>SHA256SUMS.txt</code> 中末尾是同名 EXE 的那一行逐字核对。找不到文件就检查当前文件夹；哈希不一致就不要运行。第二条用于查签名，本预发布会显示 <code>NotSigned</code>。</li>
  </ol>
- <figure><img src="./manual-images/win-setup.png" loading="lazy" alt="安装程序实拍：中部列出安装范围和两个目录，底部可选「安装」或「取消」。"><figcaption>安装程序实拍：中部列出安装范围和两个目录，底部可选「安装」或「取消」。</figcaption></figure><figure><img src="./manual-images/win-installed.png" loading="lazy" alt="安装完成实拍：从底部「打开」立即试用，也可以从 Windows「开始」打开「WouldBag 本机试用版」。"><figcaption>安装完成实拍：从底部「打开」立即试用，也可以从 Windows「开始」打开「WouldBag 本机试用版」。</figcaption></figure>
+ <pre><code>Get-FileHash -LiteralPath '.\WouldBag-Practice-Setup-x64.exe' -Algorithm SHA256
+Get-AuthenticodeSignature -LiteralPath '.\WouldBag-Practice-Setup-x64.exe'</code></pre>
+ <p class="muted">只核对了资源管理器中的地址栏和安装文件，并在独立文件夹中实测校验命令。没有收录带个人快速访问或完整路径的资源管理器整窗图。</p>
+ <h3>2. 查看前置检查，再点「安装」</h3>
+ <p>仅在核对来源和哈希后，并且系统允许正常启动时，回到资源管理器双击 EXE。检查安装窗口中部的「前置检查通过」；下面左边是「打开微软官方 WebView2 下载页」，旁边是「复制 PowerShell 校验命令」，可以重复核对。若缺少运行环境，这里不会安装。试用版不自动下载运行环境。</p>
+ <p>安装按钮在窗口右下角，右边的「取消」可直接退出。程序目录为 <code>%LOCALAPPDATA%\Programs\WouldBag-Practice-R3</code>，试用数据放在 <code>%LOCALAPPDATA%\WouldBag-Practice-R3-Data</code>。R3 使用独立目录，不迁移或覆盖 R2 或其他试用版；不导入正式资料、不注册开机启动。</p>
+ <figure><img src="./manual-images/practice-setup.png" width="666" height="435" loading="lazy" alt="R3 Windows 实拍：中部显示前置检查及两个辅助入口；右下是「安装」和「取消」。"><figcaption>R3 Windows 实拍：中部显示前置检查及两个辅助入口；右下是「安装」和「取消」。</figcaption></figure>
+ <h3>3. 安装完成后打开</h3>
+ <p>同一窗口显示「安装完成」后，点右下区域左侧的「打开」立即进入；右侧「完成」只退出安装器。以后从 Windows「开始」搜索准确名称「WouldBag 入门试用版 R3」。</p>
+ <figure><img src="./manual-images/practice-installed.png" width="666" height="435" loading="lazy" alt="R3 Windows 实拍：安装成功后，右下是「打开」和「完成」。"><figcaption>R3 Windows 实拍：安装成功后，右下是「打开」和「完成」。</figcaption></figure>
 </section>
 
 <section id="start">
- <span class="kicker">02 · 已安装的本机工作台</span>
- <h2>首次设置与打开内置手册</h2>
+ <span class="kicker">02 · 第一次打开</span>
+ <h2>新建本机账号并看教程</h2>
  <ol>
-  <li>第一次打开，工作台中间会出现<a href="#trust">信任模式</a>和本机知识库设置。在顶部填「账户」和密码（至少 12 个字符）；这是这个试用库的本机登录，不是 Windows、ChatGPT 或 GitHub 账户。图中是空白示例。还没创建账户也可点设置区下方的「打开使用手册」。</li>
-  <li>首次试用推荐保留中段默认「最小权限（推荐）」，然后点设置区底部的「建立知识库」。较高信任需要你主动勾选确认。卸载后重装如果保留原试用数据，不会再用空库覆盖，而是继续原试用设置。</li>
-  <li>进入工作台后，在<strong>左侧导航底部</strong>点「使用手册 · MCP 接入」。窄窗口先用左上角导航按钮。安装版在独立内置窗口打开手册，无需登录网页或连网；关手册窗口的「×」可回到工作台。</li>
-  <li>想在不安装的情况下查看说明，用同次交付的 <code>WouldBag-Manual.zh-CN.html</code>。静态预览没有任何工作台功能。</li>
+  <li>出现「新建本机账号」后，在上方填<strong>「本机账号名称」</strong>，下方填<strong>「设置本机密码（至少 12 个字符）」</strong>。这是这份试用库的新账号，不是 Windows、ChatGPT、GitHub 或其他平台登录，不要复用平台密码。无需先登录网页。</li>
+  <li>先保留已经选中的<strong>「最小权限（推荐）」</strong>。你仍能在本机手动新建、导入和编辑；不用为了教程扩大信任。此隔离试用版不要求管理员设置码，所以没有这个字段；若你使用的是明确要求设置码的其他部署，请从「高级选项 · 管理员设置码」向管理员取得必填码，不要尝试绕过。</li>
+  <li>点弹窗左下角的<strong>「建立知识库」</strong>。想先看说明，可点按钮上方的「打开使用手册」。</li>
  </ol>
- <figure><img src="./manual-images/win-first-start.png" loading="lazy" alt="安装版实拍：中间弹窗先填账户与密码，默认选中「最小权限（推荐）」，下方「建立知识库」。"><figcaption>安装版实拍：中间弹窗先填账户与密码，默认选中「最小权限（推荐）」，下方「建立知识库」。</figcaption></figure><figure><img src="./manual-images/win-guide-entry.png" loading="lazy" alt="安装版实拍：工作台左侧下部可见「使用手册 · MCP 接入」；此处是合成空库。"><figcaption>安装版实拍：工作台左侧下部可见「使用手册 · MCP 接入」；此处是合成空库。</figcaption></figure><figure><img src="./manual-images/win-guide-open.png" loading="lazy" alt="安装版实拍：内置手册是独立窗口；标题与这份安装版说明一致。"><figcaption>安装版实拍：内置手册是独立窗口；标题与这份安装版说明一致。</figcaption></figure>
+ <figure><img src="./manual-images/practice-account.png" width="1224" height="801" loading="lazy" alt="早期入门版 WebView2 实拍（按钮和动作也适用于 R3）：本机账号和密码留空，最小权限已选，左下为「建立知识库」。"><figcaption>早期入门版 WebView2 实拍（按钮和动作也适用于 R3）：本机账号和密码留空，最小权限已选，左下为「建立知识库」。</figcaption></figure>
+ <p>第一次建立本机库后，教程自动出现。点高亮项，也可以从卡片下方「跳过本模块」「跳过全部」或「稍后继续」，再从「设置与系统 → 新手教程 / 任选章节」回来。已初始化的库不会因换版本而自动重播。</p>
+ <figure><img src="./manual-images/practice-guide-start.png" width="1224" height="801" loading="lazy" alt="早期入门版 WebView2 实拍（按钮和动作也适用于 R3）：首次建库后，教程第 1 个模块自动出现；其他界面变暗。"><figcaption>早期入门版 WebView2 实拍（按钮和动作也适用于 R3）：首次建库后，教程第 1 个模块自动出现；其他界面变暗。</figcaption></figure>
+ <p>进入工作台后，从左侧导航底部选「使用手册 · MCP 接入」即可离线重读。窄窗口先打开左上角的导航。还没安装，也可以双击同次交付的 <code>WouldBag-Manual.zh-CN.html</code>。</p>
+</section>
+
+<section id="practice-guide">
+ <span class="kicker">02a · 可选，不是模拟</span>
+ <h2>做四步真实的本机练习</h2>
+ <p>在教程结束页点「开始动手练习」。若跳过教程，从首页「入门动手练习」，或「设置与系统 → 打开入门动手练习」进入。每一步只有点击确认按钮才会保存。练习只写入这份试用库的专用项目，不涉及现用库、NAS、外部模型或权限升级。</p>
+ <ol>
+  <li><strong>新建我的项目。</strong>填写「标题」，把项目目标填在「正文」里，再点「创建我的练习项目」。不要填真实资料。</li>
+  <li><strong>导入一份文件。</strong>点「下载合成练习文件」，按钮旁能看到文件名 <code>wouldbag-practice.txt</code>。等下载完成，再点下方「选择合成练习文件」，在 Windows 的「下载」文件夹（或你选的保存位置）选择它。重复下载时，文件名可能变成 <code>wouldbag-practice (1).txt</code> 或 <code>wouldbag-practice (2).txt</code>：选任一未修改的完整副本即可，<strong>不用改名</strong>。确认画面显示已选文件后，点「确认导入到练习项目」。</li>
+  <li><strong>在项目里搜到它。</strong>在「搜索词」输入「青色样片」，再点「在练习项目中搜索」。没搜到可改词重试，不会去其他项目查找。</li>
+  <li><strong>保存一条关联笔记。</strong>填写「笔记标题」和「正文」，点「保存这条关联笔记」。只能关联刚搜到的这份练习资料和专用项目。看到「练习完成，已保存到本机」后，可点击实际项目或笔记复查。</li>
+ </ol>
+ <figure><img src="./manual-images/practice-r3-numbered.png" width="1366" height="820" loading="lazy" alt="下载按钮旁显示 wouldbag-practice.txt；选择区显示已选自动编号文件 wouldbag-practice (2).txt"><figcaption>R3 练习实拍：从按钮旁认文件名，选中自动编号副本也能直接确认导入。</figcaption></figure>
+ <p class="callout">必须是完整保存在本机的练习原件：如果还在下载、只是占位，或大小、内容 SHA-256 不一致，程序会拒绝且不保存。这时重新下载，等它完成再选，不要手动修改文件，也不选私人文件。同名但内容不同也会被拒绝。</p>
+ <figure><img src="./manual-images/practice-done.png" width="1366" height="820" loading="lazy" alt="早期入门版工作台实拍：创建、导入、搜索和关联笔记各有回执，底部可打开已保存记录。"><figcaption>早期入门版工作台实拍：创建、导入、搜索和关联笔记各有回执，底部可打开已保存记录。</figcaption></figure>
+ <p>已完成的步骤可重开查看，不会重复保存。想练其他文件，退出入门练习后在正常试用工作台新建项目和操作；仍建议只用合成资料。教程里的模拟归档和助手确认不会变成真实保存。</p>
 </section>
 
 <section id="trust">
@@ -81,7 +118,7 @@
 </section>
 
 <section id="mcp">
- <p class="status">公开版只包含 WouldBag 自有界面的合成演示图片；第三方产品保留已核对的文字步骤和官方链接。云端空表单可见不代表账号具备发布、认证或调用权限。阅读本手册不代表仓库已经发布安装包。</p>
+ <p class="status">公开版只包含 WouldBag 自有界面的合成演示图片；第三方产品保留已核对的文字步骤和官方链接。云端空表单可见不代表账号具备发布、认证或调用权限。安装包与校验清单以 GitHub Releases 的 v0.2.9-review.3 为准。真实外部账号、MCP 的实库调用及 NAS 不在本试用版范围。</p>
  <span class="kicker">05 · 产品与传输不是一回事</span>
  <h2>先选正确的接入方式</h2>
  <table>
@@ -199,24 +236,27 @@ dsh web --patch ./demo-mcp-dsh.patch.yml --host 127.0.0.1 --port 0 --no-open</co
   <li>列表为空：先核对入口是 CLI、桌面还是云端，传输是 stdio 还是远程 HTTPS，再看客户端是否提示未授权、未登录或当前目录不受信。不要通过开放真实服务端口解决。</li>
   <li>撤销：先在客户端删除测试连接；若是正式库，另在 WouldBag 权限中心撤销对应授权。管理方式的单模型降级应让旧预览无法再执行。</li>
  </ol>
- <p>安装和首次设置图来自这个安装版的隔离界面验收。旧工作区图、Claude Code、Gemini CLI 和 DSH 图是 2026-12-14 在独立环境或真实命令输出的归档，不代表这些外部客户端会随 EXE 安装或已经重新接通。三家网页版使用已有登录状态，只打开空白表单并裁剪必要区域。Claude Desktop 使用已打开的隔离实例，只拍了相关菜单和按钮。本手册不携带第三方界面的历史图片，不保存账号、真实项目、已有服务器配置或令牌。远程启用和调用并不因看到入口而通过验收。</p>
+ <p>新手教程图来自隔离的合成试用库；助手交互保留旧版自有截图。Claude Code、Gemini CLI 和 DSH 的验收范围仅代表相应检测时点，外部客户端不会随 EXE 安装。三家网页版使用已有登录状态，只打开空白表单并裁剪必要区域。Claude Desktop 使用已打开的隔离实例，只拍了相关菜单和按钮。本手册不携带第三方界面的历史图片，不保存账号、真实项目、已有服务器配置或令牌。远程启用和调用并不因看到入口而通过验收。</p>
 </section>
 <section id="remove">
  <span class="kicker">11 · 只卸载试用版</span>
  <h2>卸载时会保留哪些数据</h2>
  <ol>
-  <li>先退出 <strong>WouldBag 本机试用版</strong>和它打开的手册窗口。打开 Windows「设置」→「应用」→「已安装的应用」，搜索完整名称 <strong>WouldBag 本机试用版</strong>，选择对应应用的「卸载」。Windows 外壳上的菜单名称可能因系统版本不同；本次实测的是同一卸载程序和其注册入口，没有对真实已安装应用列表进行截图。</li>
-  <li>另一种入口是从试用版的程序目录 <code>%LOCALAPPDATA%\Programs\WouldBag-Local-Review</code> 运行 <code>WouldBagReview-Uninstall.exe</code>。不要在现用 WouldBag 程序目录做这些操作。</li>
-  <li>出现「卸载 WouldBag 本机试用版？」后，核对显示的保留数据位置，再按底部的「卸载」，不确定可按旁边的「取消」。出现「试用版已卸载」后点「完成」。</li>
-  <li>卸载会移除试用版程序、开始菜单入口和该项卸载登记；<code>%LOCALAPPDATA%\WouldBag-Local-Review-Data</code> 内的试用库仍保留，不会删除。正式 WouldBag 或 NAS 不受影响。需要保留试用资料时先按工作台备份方式保存，不要误删数据目录。</li>
+  <li>先退出 <strong>WouldBag 入门试用版 R3</strong>和它打开的手册窗口。打开 Windows「设置」→「应用」→「已安装的应用」，搜索完整名称 <strong>WouldBag 入门试用版 R3</strong>，选择对应应用的「卸载」。Windows 外壳上的菜单名称可能因系统版本不同；本次实测的是同一卸载程序和它在隔离试验中的注册入口，没有对用户的已安装应用列表进行截图。</li>
+  <li>另一种入口是从试用版的程序目录 <code>%LOCALAPPDATA%\Programs\WouldBag-Practice-R3</code> 运行 <code>WouldBagReview-Uninstall.exe</code>。不要在现用 WouldBag 程序目录做这些操作。</li>
+  <li>出现「卸载 WouldBag 入门试用版 R3？」后，核对显示的保留数据位置，再按底部的「卸载」，不确定可按旁边的「取消」。出现「试用版已卸载」后点「完成」。</li>
+  <li>卸载会移除试用版程序、开始菜单入口和该项卸载登记；<code>%LOCALAPPDATA%\WouldBag-Practice-R3-Data</code> 内的试用库仍保留，不会删除。正式 WouldBag 或 NAS 不受影响。需要保留试用资料时先按工作台备份方式保存，不要误删数据目录。</li>
  </ol>
- <figure><img src="./manual-images/win-uninstall.png" loading="lazy" alt="卸载实拍：窗口先提示试用数据仍保留；底部「卸载」与「取消」分开。"><figcaption>卸载实拍：窗口先提示试用数据仍保留；底部「卸载」与「取消」分开。</figcaption></figure><figure><img src="./manual-images/win-uninstall-done.png" loading="lazy" alt="完成实拍：试用版程序和入口已移除，试用数据仍保留。"><figcaption>完成实拍：试用版程序和入口已移除，试用数据仍保留。</figcaption></figure>
+
 </section>
 
 <section id="developer">
  <span class="kicker">只适用于源码开发</span>
  <h2>开发者附录：使用 npm 启动源码</h2>
- <p>安装的用户完全不需要这一节。只有在你拥有源码、已按仓库说明准备开发依赖、明确选择独立的合成库时，才在源码目录运行其 <code>npm start</code>。使用终端显示的 <code>127.0.0.1</code> 地址访问。这个模式不是 EXE 验证，不开启公网或连接正式库。</p>
+ <p>安装的用户完全不需要这一节。只有在你拥有源码、已按仓库说明准备开发依赖、明确选择独立的合成库时，才在源码目录运行其 <code>npm start</code>。上游下载返回 403 时，请从可信来源取得与仓库 <code>tools/assets.lock.json</code> 完全相符的原始六个压缩包，按锁定包名保存为 <code>.tgz</code>，再运行：</p>
+ <pre><code>python tools/prepare.py --cache CACHE_DIR
+python tools/prepare.py --check</code></pre>
+ <p>不要换不明镜像、修改锁定摘要或禁用证书验证。缺少与锁一致的压缩包时应停下，不以猜测绕过。使用终端显示的 <code>127.0.0.1</code> 地址访问。这个模式不是 EXE 验证，不开启公网或连接正式库。</p>
 </section>
 </main>
 </div>

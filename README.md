@@ -2,13 +2,16 @@
 
 WouldBag 用来把**项目、研究资料、笔记和任务**放在同一处。读完一篇论文，可以把原件归入项目、写下结论与出处，再把下一步实验拆成任务。普通操作走本机；你可以让助手协助筛选和整理，而不把资料交给云端模型。
 
-**第一次用？**先看下面的三分钟流程。也可以把 [WouldBag 配置提示词](AGENT-SETUP-PROMPT.md) 交给你的 Agent，让它按最小权限带你配置、用合成数据验收。它不需要你的密码、令牌或正式资料。
+**第一次用？**在 Windows 入门试用版 R3 中，先「新建本机账号」，而不是登录平台；之后会打开可跳过的教程。也可直接在首页点「打开示例项目」，在合成资料上练习，无需自备文件或配置 MCP。「设置与系统」里可从上次位置继续或按模块重看。也可以把 [WouldBag 配置提示词](AGENT-SETUP-PROMPT.md) 交给你的 Agent，让它按最小权限带你配置、用合成数据验收。它不需要你的密码、令牌或正式资料。
 
-- [产品导览](docs/product.html)：下载源码后双击查看，带界面图，不需要服务。
-- [中文使用手册](nas/web/manual.html)：安装、工作区操作、四类 MCP 客户端、卸载与数据保留。
+- [下载 Windows x64 未签名试用版](https://github.com/wouldkeep/WouldBag/releases/download/v0.2.9-review.3/WouldBag-Practice-Setup-x64.exe) · [查看该版本发布页](https://github.com/wouldkeep/WouldBag/releases/tag/v0.2.9-review.3)。
+- [下载离线产品导览](https://github.com/wouldkeep/WouldBag/releases/download/v0.2.9-review.3/WouldBag-Product-Guide.html)：双击打开，查看界面地图、四步练习和可复制的 Agent 配置提示词。
+- [下载离线中文手册](https://github.com/wouldkeep/WouldBag/releases/download/v0.2.9-review.3/WouldBag-Manual.zh-CN.html)：安装、在本机建账号、教程和入门练习、合成 MCP 演练、卸载与数据保留。另可在源码中查看[手册](nas/web/manual.html)和[产品导览](docs/product.html)。
 - [安全边界及问题报告](SECURITY.md) · [MIT 许可证](LICENSE) · [第三方依赖与许可](THIRD_PARTY.md)
 
-![WouldBag 本机试用版：合成空工作台，左侧是项目、资料库、手册与设置；中间是项目概览。](nas/web/manual-images/win-guide-entry.png)
+![新手教程高亮打开示例项目按钮。](nas/web/manual-images/tutorial-desktop.png)
+
+*早期入门试用版实拍。界面截图使用合成项目。*
 
 ## 主要页面
 
@@ -24,19 +27,29 @@ WouldBag 用来把**项目、研究资料、笔记和任务**放在同一处。�
 
 ## 三分钟试用
 
-1. 用本机试用版打开空库，在「首次设置」保留「最小权限（推荐）」，建立独立的本机账户。
-2. 在工作台点「新建项目」，命名为「样品演练」。点「导入资料」，选择一份不含私人信息的合成 Markdown，导入后点「查看资料库」。
+1. 用本机试用版打开空库，在「首次设置」保留「最小权限（推荐）」，建立独立的本机账户。根据提示开启教程或跳过，从首页打开内置示例。
+2. 读示例中的合成 Markdown，并打开示例笔记的两个版本。想练习新建项目时在工作台点「新建项目」；想练习导入时，「导入资料」窗也可试读内置资料。
 3. 右上点「新建」→「笔记」，写一条「合成样品观察」，关联上一步项目，点「保存并提交」。打开项目或资料库的「笔记」重新读取它。想试助手时，只选这个项目和「本机操作助手（无模型费）」，先用「预览 / 读取」，不要启用真实外部账号。
+
+### 可选的真实动手练习
+
+从教程结束页、首页「入门动手练习」，或「设置与系统」打开。步骤是：写标题和正文中的目标创建项目、下载并选择原始名称或浏览器自动编号的完整合成文件（无需改名）、在自己的练习项目内搜索并保存关联笔记。只有自己确认才保存，不读取正式库、不扩权，也不需要 MCP。已完成后可查看四项回执和真实保存的记录。
 
 ## Windows 安装与源码运行
 
-**Windows 试用预发布（0.2.8-review.4）**：[查看 Release](https://github.com/wouldkeep/WouldBag/releases/tag/v0.2.8-review.4) · [下载 Windows x64 EXE](https://github.com/wouldkeep/WouldBag/releases/download/v0.2.8-review.4/WouldBag-Setup-x64.exe) · [离线产品导览](https://github.com/wouldkeep/WouldBag/releases/download/v0.2.8-review.4/WouldBag-Product-Guide.html) · [离线中文手册](https://github.com/wouldkeep/WouldBag/releases/download/v0.2.8-review.4/WouldBag-Manual.zh-CN.html)。
+**0.2.9-review.3：Windows x64 入门试用预发布**。[旧版 0.2.8-review.4 仍可查看](https://github.com/wouldkeep/WouldBag/releases/tag/v0.2.8-review.4)。两版分开安装，不自动迁移数据。
 
-> **未签名。**本次 Windows x64 预发布没有 Authenticode 签名；Windows SmartScreen、Smart App Control 或单位的安全策略可能警告或阻止。不要关闭或绕过安全控制。受管电脑或正式资料请等待可信签名版。 SHA-256 用于核对下载字节，不能证明发布者身份。[下载校验清单](https://github.com/wouldkeep/WouldBag/releases/download/v0.2.8-review.4/SHA256SUMS.txt)。
+> **未签名。**本次 Windows x64 预发布没有 Authenticode 签名；Windows SmartScreen、Smart App Control 或单位的安全策略可能警告或阻止。不要关闭或绕过安全控制。受管电脑或正式资料请等待可信签名版。 SHA-256 用于核对下载字节，不能证明发布者身份。[下载校验清单](https://github.com/wouldkeep/WouldBag/releases/download/v0.2.9-review.3/SHA256SUMS.txt)。
 >
-> EXE SHA-256：dbf58de2161c0166864963b15a2338934ae09f3f35adf7a37c62e7cc7ea7d923
+> EXE SHA-256：1918f513787915a256401c541922d170d3139335197b9dd7208c27a83dcf8fd1
 
-需要 Windows x64、.NET Framework 4.8 或更新的 4.x、Microsoft Edge WebView2 Evergreen Runtime；Windows 11 x64 已实测。安装不需要管理员权限，不覆盖现有库；从「开始」打开「WouldBag 本机试用版」。卸载移除程序与入口，保留独立试用库。请只用不含敏感信息的合成数据试用。
+需要 Windows x64、.NET Framework 4.8 或更新的 4.x、[Microsoft Edge WebView2 Evergreen Runtime 官方下载](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download)；Windows 11 x64 已实测。不确定时先看安装器的前置检查，不要用不明来源的运行库。在资源管理器打开下载目录，按 **Alt + D** 选中地址栏，输入 **powershell** 后按 Enter，再分别核对下载的哈希和签名。若单位策略不允许打开 PowerShell，不要更改安全策略：
+
+~~~powershell
+Get-FileHash -LiteralPath '.\WouldBag-Practice-Setup-x64.exe' -Algorithm SHA256
+Get-AuthenticodeSignature -LiteralPath '.\WouldBag-Practice-Setup-x64.exe'
+~~~
+安装不需要管理员权限，不覆盖现有库；从「开始」打开「WouldBag 入门试用版 R3」。卸载移除程序与入口，保留独立试用库。请只用不含敏感信息的合成数据试用。
 
 **源码版**：需 Node.js 24（最低 24.13.0）、Python 3.11+ 和现代浏览器。在空白的开发副本中用普通权限：
 
@@ -46,7 +59,14 @@ npm test
 npm start
 ~~~
 
-第一步下载 6 个固定发行包，校验摘要，在本地生成审定的静态依赖，不运行依赖安装脚本。应用不需运行 npm install。打开终端显示的回环地址；不要绑定公网。结束时 Ctrl+C 停止服务，测试库留在本副本的 .runtime；不应提交、分发或替代备份。离线准备见 [资源锁](tools/assets.lock.json) 和 [Windows 构建说明](packaging/windows/README.md)。
+第一步下载 6 个固定发行包，校验摘要，在本地生成审定的静态依赖，不运行依赖安装脚本。应用不需运行 npm install。打开终端显示的回环地址；不要绑定公网。结束时 Ctrl+C 停止服务，测试库留在本副本的 .runtime；不应提交、分发或替代备份。如遇上游发行源 HTTP 403，不要换未知镜像、改哈希或关闭验证。用可信来源取得 [资源锁](tools/assets.lock.json) 里的原始六个压缩包，按包名（fflate、dompurify、katex、marked、pdfjs-dist、xlsx）加 .tgz 存入独立目录，然后运行：
+
+~~~sh
+python tools/prepare.py --cache CACHE_DIR
+python tools/prepare.py --check
+~~~
+
+只有包摘要和所有选定资源摘要都一致才继续。见 [Windows 构建说明](packaging/windows/README.md)。
 
 ## MCP 验证到哪里
 
@@ -68,4 +88,4 @@ node nas/cli.mjs clone-backup --source .runtime/checkpoint-1 --destination .runt
 
 一般反馈可使用仓库的 [Issues](https://github.com/wouldkeep/WouldBag/issues)。请附系统与版本、合成复现步骤和预期现象，不要公开上传真实项目、日志原件、账户或凭据。报告敏感问题请先看 [安全说明](SECURITY.md)。
 
-WouldBag 源码采用 [MIT](LICENSE)；第三方依赖使用各自许可并保留署名，见 [THIRD_PARTY.md](THIRD_PARTY.md)。本仓库不带编译产物、运行态数据、真实项目、外部服务凭据、NAS 镜像或旧历史。package.json 的 private 仅防误发到 npm，不影响 MIT 源码许可。
+WouldBag 源码采用 [MIT](LICENSE)；第三方依赖使用各自许可并保留署名，见 [THIRD_PARTY.md](THIRD_PARTY.md)。源码 Git 历史不包含编译产物、运行态数据、真实项目、外部服务凭据、NAS 镜像或旧历史。package.json 的 private 仅防误发到 npm，不影响 MIT 源码许可。

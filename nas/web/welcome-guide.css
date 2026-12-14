@@ -1,0 +1,32 @@
+.wb-welcome-callout{margin:0 0 1rem;padding:clamp(.8rem,2vw,1.1rem);display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;border:1px solid #80a7a0;border-radius:1rem;background:color-mix(in srgb,var(--surface,#fff) 87%,#3eb9a8);color:var(--text,#163032)}
+.wb-welcome-callout h2{margin:0;font-size:1.15rem}.wb-welcome-callout p{margin:.25rem 0 0}.wb-welcome-callout button{flex:none}
+#wb-welcome-layer{display:block;position:fixed;inset:0;width:100vw;height:100dvh;margin:0;max-width:none;max-height:none;padding:0;border:0;background:transparent;pointer-events:none;overflow:visible;z-index:2147483646;color:#101f28}
+#wb-welcome-layer::backdrop{background:none;pointer-events:none}
+.wb-welcome-ring{position:fixed;border:3px solid #79ffe3;border-radius:.7rem;box-shadow:0 0 0 100vmax rgb(6 22 35 / .74),0 0 1rem #081527;pointer-events:none}
+.wb-welcome-ring[hidden],.wb-welcome-arrow[hidden]{display:none!important}.wb-welcome-dimmer{position:fixed;inset:0;background:rgb(6 22 35 / .74)}
+.wb-welcome-arrow{position:fixed;border-radius:90%;width:2rem;height:2rem;display:grid;place-items:center;color:#063231;background:#80ffe5;font:bold 1.4rem/1 system-ui;box-shadow:0 0 0 2px #064a46,0 .25rem .7rem #020d14;pointer-events:none}
+.wb-welcome-card{position:fixed;left:var(--guide-x,.75rem);top:var(--guide-y,.75rem);width:min(31rem,calc(100vw - 1.5rem));max-height:var(--guide-max,calc(100dvh - 1.5rem));overflow:auto;pointer-events:auto;padding:1rem;border:2px solid #24776d;border-radius:1rem;background:#feffff;color:#142c35;font-size:.92rem;line-height:1.48;box-shadow:0 .6rem 2.8rem #0007;overscroll-behavior:contain;color-scheme:light}
+.wb-welcome-card h2{margin:.1rem 0 .45rem;font-size:1.13rem;line-height:1.2}.wb-welcome-card p{margin:.36rem 0}.wb-welcome-card :focus-visible{outline:3px solid #006f69;outline-offset:3px}
+.wb-welcome-kicker{color:#226a61;font-weight:750;font-size:.86rem}.wb-welcome-meta{font-size:.83rem;color:#34515b}.wb-welcome-actions{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.5rem}
+.wb-welcome-actions button,.wb-welcome-sim button,.wb-welcome-chapter select{min-height:2.2rem;padding:.23rem .54rem;border:1px solid #5d8c8d;border-radius:.42rem;color:#173134;background:#f7fbfa;font:inherit;white-space:normal;line-height:1.25}
+.wb-welcome-actions button[data-primary]{background:#096557;color:#fff;border-color:#096557;font-weight:700}
+.wb-welcome-chapter{display:flex;align-items:center;gap:.5rem;margin-top:.42rem;flex-wrap:wrap}.wb-welcome-chapter select{max-width:100%}
+.wb-welcome-sim{padding:.42rem .65rem;border:1px solid #adceca;border-radius:.4rem;background:#f0faf9;margin:.45rem 0}.wb-welcome-sim button{border:2px solid #057465;box-shadow:0 0 0 2px #89e2ce}
+.wb-welcome-sim output{display:block;color:#254c4c}.wb-welcome-live:empty{display:none}
+@media(max-width:480px){.wb-welcome-card{padding:.68rem;font-size:.86rem}.wb-welcome-card h2{font-size:1rem}.wb-welcome-actions button{min-height:2.35rem}.wb-welcome-chapter{gap:.25rem}.wb-welcome-chapter select{min-height:2rem}.wb-welcome-callout button{min-height:2.75rem}}
+@media(prefers-reduced-motion:reduce){#wb-welcome-layer *{scroll-behavior:auto!important;transition:none!important}}
+
+
+#wb-welcome-layer[hidden]{display:none!important}
+
+.wb-welcome-card [hidden]{display:none!important}
+.practice-shell{max-width:46rem;margin:auto;color:inherit}
+.practice-body h3{margin:.7rem 0 .4rem}.practice-body .field{margin:.5rem 0}
+.practice-steps{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));padding:0;gap:.38rem;margin:.75rem 0}
+.practice-steps li{border:1px solid #7ca199;border-radius:.45rem;padding:.35rem .5rem;font-size:.86rem}
+.practice-steps [aria-current=step]{border:2px solid #34a49b;font-weight:750}
+.practice-steps [data-complete=true]{background:color-mix(in srgb,currentColor 7%,transparent)}
+.practice-receipts{padding-inline-start:1.3rem}.practice-receipts:empty,.practice-status:empty{display:none}
+.practice-stage{border-block:1px solid #72978f;padding:.6rem 0;margin-bottom:.55rem}.practice-stage .field input{max-width:100%}
+.login-advanced{margin:.6rem 0}.login-advanced summary{cursor:pointer}
+.practice-download-name{padding:.24rem .4rem;border:1px solid #7ca199;border-radius:.35rem;overflow-wrap:anywhere;font-size:.9em}

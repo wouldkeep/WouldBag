@@ -28,13 +28,13 @@ footer{font-size:.9rem;padding-block:1rem 2rem;border-top:1px solid var(--rule);
 </style>
 </head>
 <body>
-<nav aria-label="产品导航"><strong>WouldBag</strong><ul><li><a href="#screens">界面地图</a></li><li><a href="#workflow">试用流程</a></li><li><a href="#agent">交给 Agent 配置</a></li><li><a href="#limits">权限与连接</a></li></ul></nav>
+<nav aria-label="产品导航"><strong>WouldBag</strong><ul><li><a href="#screens">界面地图</a></li><li><a href="#workflow">动手练习</a></li><li><a href="#agent">交给 Agent 配置</a></li><li><a href="#limits">权限与连接</a></li></ul></nav>
 <header class="hero">
 <p class="tag">本机工作台 · Windows x64 · 合成演示</p>
 <h1>项目、资料和笔记，<br>留在同一个研究现场。</h1>
-<p class="lead">把论文归到项目，保留原件和出处，用笔记记录判断，再把下一步写成任务。你可以让本机助手帮忙整理，改动前先看预览，不用先开通外部模型。</p>
+<p class="lead">把论文归到项目，保留原件和出处，用笔记记录判断，再把下一步写成任务。0.2.9-review.3 入门试用预发布让你先看合成示例，再自愿完成实际保存到本机的练习。内置资料、笔记和任务不用外部账号。默认最小权限就能试，不需要 MCP 或外部模型。</p>
 <a class="cta" href="#agent">把配置提示词交给 Agent</a> <a class="subcta" href="#workflow">先走一遍试用流程</a>
-<figure><img src="../nas/web/manual-images/win-guide-entry.png" alt="WouldBag 安装版的空工作台：左侧是项目、资料库、使用手册和设置；中部记录研究项目与收件箱等状态" width="1224" height="810"><figcaption>Windows 安装版实拍，使用独立合成空库。你看到的是 WouldBag 自己的界面，不含个人账户或真实项目。</figcaption></figure>
+<figure><img src="../nas/web/manual-images/tutorial-desktop.png" alt="新手教程将工作台的打开示例项目按钮高亮" width="1366" height="820"><figcaption>早期入门试用版教程实拍，使用独立合成空库。你看到的是 WouldBag 自己的界面，不含个人账户或真实项目。</figcaption></figure>
 </header>
 <main>
 <section id="screens">
@@ -48,13 +48,20 @@ footer{font-size:.9rem;padding-block:1rem 2rem;border-top:1px solid var(--rule);
 <article><h3>手册和备份</h3><span class="route">「使用手册 · MCP 接入」／「设置与系统」</span><p>手册离线打开。设置里的「存储、备份与同步」可查看「备份与恢复状态」。结构化导出与完整备份不同；需要恢复时只演练独立副本。</p></article>
 </div>
 <div class="twocol">
-<figure><img src="../nas/web/manual-images/win-first-start.png" alt="首次设置中的默认最小权限，账户和密码为未填写状态" loading="lazy"><figcaption>首次设置：默认最小权限，需要本机账户，不必登录外部服务。</figcaption></figure>
+<figure><img src="../nas/web/manual-images/tutorial-narrow.png" alt="窄屏教程以箭头指向真实的工作台按钮" loading="lazy"><figcaption>早期试用版窄屏实拍：只点高亮项，也可按章节跳过。</figcaption></figure>
 <figure><img src="../nas/web/manual-images/confirm.png" alt="AI 助手的工作区操作预览，底部是确认执行和取消预览" loading="lazy"><figcaption>助手预览：旧工作区合成演示，操作待确认，不会直接写入。</figcaption></figure>
 </div></section>
 <section id="workflow">
-<p class="tag">02 第一次试用</p><h2>三步完成一条实验笔记</h2>
-<div class="flow"><article><h3>1. 建一个空项目</h3><p>首次进入选「最小权限（推荐）」。工作台点「新建项目」，命名为「样品演练」。</p></article><article><h3>2. 加一份演示资料</h3><p>点「导入资料」，选无个人信息的 Markdown；完成后看「查看资料库」。</p></article><article><h3>3. 留下观察与下一步</h3><p>「新建」→「笔记」，写「合成样品观察」，关联该项目，点「保存并提交」。重开笔记核对内容；需要时再在项目工作包「新增任务」。</p></article></div>
-<p class="hint"><strong>安装版</strong>需 Windows x64、.NET Framework 4.8 或更新的 4.x、Microsoft Edge WebView2 Evergreen。本次 Windows x64 预发布没有 Authenticode 签名；Windows SmartScreen、Smart App Control 或单位的安全策略可能警告或阻止。不要关闭或绕过安全控制。受管电脑或正式资料请等待可信签名版。 若选用试用预发布，先核对 GitHub Release 公布的 SHA-256，但不能把哈希当签名。安装后从「开始」打开「WouldBag 本机试用版」；卸载保留独立试用库。</p>
+<p class="tag">02 第一次试用</p><h2>看懂之后，自己保存一条关联笔记</h2>
+<p>首次打开，用「新建本机账号」为独立试用库建立账号，不是平台登录。保持默认的最小权限即可。新手教程可以跳过或暂停，以后从设置任选章节。</p>
+<p>在结束页点「开始动手练习」，或从首页直接选「入门动手练习」。这是自选的真实保存，每一步都要你自己确认：</p>
+<div class="flow">
+<article><h3>1. 新建项目</h3><p>写标题，把目标填在正文，点击创建。</p></article>
+<article><h3>2. 导入合成文件</h3><p>点「下载合成练习文件」。等下载完成，选 wouldbag-practice.txt 或浏览器自动编号的未修改副本，再确认导入；不用改名。</p></article>
+<article><h3>3. 搜到它</h3><p>在练习项目内搜索「青色样片」，其它项目不参与结果。</p></article>
+<article><h3>4. 保存关联笔记</h3><p>填写标题和正文，手动保存。可在完成页打开记录，看资料来源。</p></article>
+</div>
+<p class="hint">入门试用版 R3 与 R2、正式资料和 NAS 隔离。做练习无需接入 MCP 或提高权限。从 GitHub 的 v0.2.9-review.3 发布页下载 EXE、离线中文手册和 SHA-256 清单，按手册核对安装前置和文件；未签名而被拦截时请停止，不绕过 Windows 防护。</p>
 </section>
 <section id="agent">
 <p class="tag">03 Agent 配置</p><h2>让 Agent 跟着手册，不跟着猜</h2>

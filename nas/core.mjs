@@ -204,7 +204,7 @@ export class Library {
       must(!this.initialized(), 'ALREADY_INITIALIZED', '知识库已经初始化', 409);
       const salt = randomBytes(32).toString('hex'), id = uuid();
       this.db.prepare('INSERT INTO users VALUES(?,?,?,?)').run(id, name, salt, scryptSync(password, salt, 64).toString('hex'));
-      onCreated?.();
+      onCreated?.(id);
       return { initialized: true, instanceId: this.setting('instanceId') };
     });
   }

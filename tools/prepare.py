@@ -12,6 +12,7 @@ import stat
 import tarfile
 import tempfile
 import urllib.request
+from urllib.error import HTTPError
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,9 +60,14 @@ def obtain(package, cache):
         require(source.stat().st_size < MAX_ARCHIVE, "Oversize input")
         data = source.read_bytes()
     else:
-        with urllib.request.urlopen(url, timeout=45) as stream:
-            require(stream.geturl().startswith("https://"), "Insecure redirect")
-            data = stream.read(MAX_ARCHIVE)
+        try:
+            with urllib.request.urlopen(url, timeout=45) as stream:
+                require(stream.geturl().startswith("https://"), "Insecure redirect")
+                data = stream.read(MAX_ARCHIVE)
+        except HTTPError as error:
+            if error.code == 403:
+                raise RuntimeError(f"Upstream access denied for {name} (HTTP 403). Use --cache with exact archives from the asset lock; never change checksums or TLS verification.") from None
+            raise
     require(len(data) < MAX_ARCHIVE, "Oversize package")
     algorithm = package["algorithm"]
     require(algorithm in ("sha256", "sha512"), "Unexpected digest algorithm")

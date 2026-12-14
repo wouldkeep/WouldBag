@@ -602,6 +602,7 @@ export function installAssistant({
 
   return {
     toggleWorkspaceTools:visible=>{workspaceTools.hidden=!visible;},
+    async minimizeForGuide(){if(view==='panel')await switchView('ball');},
     open,
     syncAppContext,
     getState: () => currentState,

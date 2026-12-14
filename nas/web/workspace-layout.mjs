@@ -1,5 +1,5 @@
 export function installLayout({invoke,native=false,notice}){
- const root=document.querySelector('.workspace'),nav=document.querySelector('.sidebar'),list=document.querySelector('.collection'),bar=document.querySelector('.topbar'),mobile=matchMedia('(max-width:850px)'),navMenu=document.querySelector('#nav-menu'),backdrop=document.querySelector('#sidebar-backdrop');let state,focus=false,previous=null,navOpen=false;
+ const root=document.querySelector('.workspace'),nav=document.querySelector('.sidebar'),list=document.querySelector('.collection'),bar=document.querySelector('.topbar'),mobile=matchMedia('(max-width:850px)'),navMenu=document.querySelector('#nav-menu'),backdrop=document.querySelector('#sidebar-backdrop');let state,focus=false,previous=null,navOpen=false,guideOpened=false;
  try{state=JSON.parse(localStorage.getItem('wouldbag-studio-layout-v2')||'{}')||{};}catch{state={};}
  const menu=document.createElement('details');menu.className='layout-control';const summary=document.createElement('summary');summary.textContent='阅读布局';const options=document.createElement('div');options.className='layout-menu';menu.append(summary,options);const connEl=document.querySelector('#connection');(connEl?.parentElement||bar).insertBefore(menu,connEl);
  const make=(id,label,action)=>{const b=document.createElement('button');b.id=id;b.className='quiet layout-toggle';b.textContent=label;b.onclick=action;options.append(b);return b;};
@@ -12,4 +12,6 @@ export function installLayout({invoke,native=false,notice}){
  const escape=async()=>{if(full.getAttribute('aria-pressed')==='true'){if(native)await invoke('set_reader_fullscreen',{enabled:false});else if(document.fullscreenElement)await document.exitFullscreen();full.setAttribute('aria-pressed','false');}if(focus){focus=false;state=previous||{};apply();}};
  document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.isComposing||e.repeat||document.querySelector('dialog[open]'))return;if(e.key==='Escape'){if(navOpen){mobileNav(false);navMenu.focus();return;}if(menu.open){menu.open=false;summary.focus();return;}escape().catch(()=>notice('退出全屏未完成，请再次按 Esc',true));}if(e.altKey&&!e.ctrlKey&&!e.metaKey&&['1','2','3'].includes(e.key)){e.preventDefault();({1:navButton,2:listButton,3:focusButton}[e.key]).click();}});
  document.addEventListener('fullscreenchange',()=>{if(!native)full.setAttribute('aria-pressed',String(!!document.fullscreenElement));});new ResizeObserver(()=>document.documentElement.style.setProperty('--workspace-topbar-height',bar.offsetHeight+'px')).observe(bar);apply();
+ return { revealForGuide(){if(mobile.matches&&!navOpen){guideOpened=true;mobileNav(true);}},
+   restoreAfterGuide(){if(guideOpened){guideOpened=false;mobileNav(false);}} };
 }
