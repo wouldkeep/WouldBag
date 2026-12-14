@@ -1,3 +1,4 @@
+import { watchBackdrop } from './dialog-navigation.mjs';
 import { icon } from './icons.mjs';
 import { allEntries } from './entries-pages.mjs';
 
@@ -64,7 +65,14 @@ export function installCommandPalette({
     if (!dialogEl) {
       dialogEl = h('dialog', { class: 'cmd-palette-dialog', 'aria-label': '全局快捷命令面板' });
       document.body.append(dialogEl);
-      dialogEl.addEventListener('click', e => { if (e.target === dialogEl) close(); });
+      watchBackdrop(dialogEl, close);
+      dialogEl.addEventListener('keydown', e => {
+        if (e.isComposing || e.repeat) {
+          if (e.key === 'Escape') e.preventDefault();
+          return;
+        }
+        if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); close(); }
+      });
     }
     invalidate();
     const input = h('input', {
@@ -235,6 +243,7 @@ export function installCommandPalette({
     });
 
     input.addEventListener('keydown', e => {
+      if (e.isComposing || (e.repeat && e.key === 'Escape')) return;
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         if (items.length) { selectedIndex = (selectedIndex + 1) % items.length; updateActiveHighlight(); }
@@ -252,9 +261,8 @@ export function installCommandPalette({
 
     dialogEl.replaceChildren(
       h('div', { class: 'cmd-palette-search-row' },
-        icon('search'),
-        input,
-        button('Esc', close, 'quiet')),
+        button('← 返回', close, 'quiet history-back'),
+        icon('search'), input),
       resultsHost,
       h('footer', { class: 'cmd-palette-foot' },
         countLabel,

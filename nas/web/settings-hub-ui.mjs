@@ -37,7 +37,7 @@ export function installSettingsHub({
 
     const tabBar = h('div', { class: 'segmented-tabs', role: 'tablist', 'aria-label': '设置分组' },
       ...tabs.map(([id, label]) => {
-        const b = button(label, () => render(id), 'segmented-tab' + (activeTab === id ? ' active' : ''));
+        const b = button(label, () => { if (id !== activeTab && dialog.mayLeave?.() !== false) render(id); }, 'segmented-tab' + (activeTab === id ? ' active' : ''));
         b.setAttribute('role', 'tab');
         b.setAttribute('aria-selected', String(activeTab === id));
         return b;
@@ -52,6 +52,7 @@ export function installSettingsHub({
       server.input.placeholder = 'https://nas.example.invalid';
       const saveNas = button('保存并连接 NAS', () => onSaveNasServer(server.input.value), 'primary');
 
+      saveNas.setAttribute('data-commit-address', '');
       addNodes(
         h('section', { class: 'wb-settings-group' },
           h('h3', {}, '当前工作区与运行身份'),
@@ -59,6 +60,9 @@ export function installSettingsHub({
             button('查看运行与库身份', openRuntimeStatus, 'secondary')),
           s.nativeRemember ? row('Windows 本地库', '直接打开或切换本机独立资料库，不自动合并远端 NAS 数据。',
             button(s.windowsLocal ? '重新载入本地库' : '切换到 Windows 本地库', openLocalWorkspace, 'secondary')) : null),
+        s.localPreview ? h('section', { class: 'wb-settings-group' },
+          h('h3', {}, '本机预览'),
+          h('p', { class: 'muted' }, '仅连接当前预览库。请使用示例资料，不要接入生产库、真实账号或密钥。')) :
         h('section', { class: 'wb-settings-group' },
           h('h3', {}, 'NAS 主库连接'),
           server.el,
@@ -158,9 +162,16 @@ export function installSettingsHub({
             button('查看每日简报', openDaily, 'secondary')) : null),
         h('section', { class: 'wb-settings-group' },
           h('h3', {}, '常用快捷键'),
-          h('p', { class: 'muted' }, '/ 或 Ctrl+K 聚焦全局搜索 · Ctrl+Shift+I 快速记录灵感 · Alt+1 切导航 · Alt+2 切列表 · Alt+3 专注阅读 · Alt+← 返回上一界面 · Esc 退出弹窗或全屏。')));
+          h('p', { class: 'muted' }, '/ 或 Ctrl+K 聚焦全局搜索 · Ctrl+Shift+I 快速记录灵感 · Alt+1 切导航 · Alt+2 切列表 · Alt+3 专注阅读 · Alt+← 返回上一界面 · Esc 返回上一层。点弹窗外或“关闭”回到工作区。')));
     }
 
+    // A change of section must not silently discard an edited server address.
+    content.addEventListener('click', event => {
+      const target = event.target.closest('button');
+      if (target && !target.matches('[data-commit-address]') && dialog.mayLeave?.() === false) {
+        event.preventDefault(); event.stopImmediatePropagation();
+      }
+    }, true);
     dialogPage(dialog, 'settings:'+activeTab, '设置与系统', () => render(tab), tabBar, content);
   }
 

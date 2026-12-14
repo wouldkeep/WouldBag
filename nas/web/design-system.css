@@ -3317,3 +3317,94 @@ dialog::backdrop {
   background: var(--wb-surface-inset);
   color: var(--wb-ink);
 }
+
+/* Keep navigation outside the scrollport, even for short or narrow windows.
+   The dialog's rim and the padding inside the body are not the backdrop. */
+#dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  max-height: min(90dvh, calc(100dvh - 32px));
+  padding: 0;
+  overflow: clip;
+  overscroll-behavior: contain;
+}
+#dialog > .dialog-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 10px 16px;
+  margin: 0;
+  align-items: center;
+  background: var(--wb-surface);
+  z-index: 1;
+}
+#dialog-title {
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  line-height: 1.45;
+}
+#dialog-body {
+  min-height: 0; min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  grid-auto-rows: max-content;
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+#dialog-body > * { min-width: 0; overflow-wrap: anywhere; }
+#dialog > .dialog-head button, .assistant-panel .history-back, .paper-header .history-back,
+.cmd-palette-dialog .history-back {
+  min-height: 44px; min-width: 44px;
+  white-space: nowrap;
+  justify-content: center;
+  padding: 6px 10px;
+  touch-action: manipulation;
+}
+#dialog-back, .assistant-header .history-back, .paper-header .history-back, .cmd-palette-dialog .history-back {
+  color: var(--wb-accent); font-weight: 600; background: var(--wb-surface-subtle);
+}
+#dialog > .dialog-head button:focus-visible, .history-back:focus-visible {
+  outline: 2px solid var(--wb-accent); outline-offset: 1px;
+}
+#dialog[aria-busy="true"] .dialog-head button { cursor: progress; }
+.cmd-palette-dialog .cmd-palette-search-row, .cmd-palette-dialog .cmd-palette-foot { flex-shrink: 0; }
+.cmd-palette-dialog .cmd-palette-results { min-height: 0; overscroll-behavior: contain; }
+.assistant-shield {
+  position: absolute; inset: 0;
+  pointer-events: auto; touch-action: none;
+  background: rgba(16,22,28,.08);
+}
+.assistant-header .assistant-header-brand { flex: 1; min-width: 0; }
+.assistant-panel .assistant-header { flex-wrap: nowrap; }
+.paper-fullscreen { grid-template-columns: minmax(0,1fr); }
+.paper-fullscreen .paper-header { min-width: 0; position: sticky; top: 0; background: var(--wb-surface); z-index: 2; }
+.paper-fullscreen .paper-header > .paper-document-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.paper-fullscreen .paper-header > .paper-controls { min-width: 0; max-width: 100%; flex-wrap: nowrap; overflow-x: auto; }
+.paper-fullscreen .paper-controls > * { flex-shrink: 0; }
+.paper-header button[hidden] { display: none; }
+@media (max-width: 600px) {
+  #dialog[open] { width: calc(100vw - 28px); }
+  #dialog > .dialog-head { gap: 6px; padding: 6px 10px; }
+  #dialog-title { font-size: 16px; }
+  #dialog-body { padding: 14px; gap: 12px; }
+  #dialog-body .segmented-tabs { max-width: 100%; flex-wrap: wrap; }
+  #dialog-body .segmented-tab { min-width: 0; flex: 1 1 42%; white-space: normal; }
+  .assistant-panel .assistant-header, .cmd-palette-dialog .cmd-palette-search-row { padding: 6px 8px; gap: 6px; }
+  .assistant-panel .assistant-header .assistant-state-pill,
+  .assistant-panel .assistant-header .assistant-mini-avatar { display: none; }
+  .assistant-panel .assistant-header h2 { font-size: 14px; white-space: nowrap; }
+  .assistant-panel .assistant-header .assistant-controls { gap: 2px; }
+  .assistant-panel .assistant-header .history-back { padding-inline: 6px; }
+  .cmd-palette-dialog .cmd-palette-search-row .ui-icon { display: none; }
+  #workspace-back { min-height: 40px; }
+  .paper-fullscreen .paper-header > .paper-controls { flex-basis: 100%; }
+  .paper-fullscreen .paper-viewing-area:not(.paper-continuous) { grid-template-columns: minmax(0,1fr); }
+  .paper-fullscreen .paper-page-edge { display: none; }
+  .paper-fullscreen .paper-document { grid-template-columns: minmax(0,1fr); }
+  .paper-fullscreen .paper-layout { grid-template-columns: minmax(0,1fr); }
+}

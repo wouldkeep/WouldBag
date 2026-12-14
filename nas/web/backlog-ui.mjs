@@ -309,6 +309,7 @@ export function installProjectBacklog({
       });
       const done = node.checks.filter(check => check.done).length;
       const schedule = taskSchedule(node);
+      if (node.archived) toggle.querySelector('.backlog-node-title').append(h('small',{class:'backlog-task-schedule'},'已归档（可恢复）'));
       if (schedule) toggle.querySelector('.backlog-node-title').append(h('small', { class: 'backlog-task-schedule' }, schedule));
       toggle.append(h('small', { class: 'backlog-inline-checks' }, node.children.length ? tally(progress.count([node])) : done + '/' + node.checks.length + ' 已勾选'),
         h('span', { class: 'backlog-status ' + state }, taskStates[state]));
@@ -656,7 +657,7 @@ export function installProjectBacklog({
       };
       const approve = control('应用到项目', () => decide('approve'), { className: 'primary' });
       approve.disabled = stale || proposal.state !== 'pending';
-      dialog('审核项目写入建议',
+      (dialog.protected ?? dialog)('审核项目写入建议',
         h('h3', {}, proposal.summary),
         text(proposal.submittedBy),
         h('div', { class: 'wb-diff-summary' },

@@ -1,0 +1,11 @@
+# For an isolated DSH Web profile launched from the folder containing demo-mcp.mjs.
+# Do not apply it to an existing profile: the manager map in a patch replaces its prior map.
+- id: mcp-manager
+  config:
+    servers:
+      wouldbag-demo:
+        transport: stdio
+        command: node
+        args:
+          - ./demo-mcp.mjs
+        enabled: true

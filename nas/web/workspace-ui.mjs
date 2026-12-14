@@ -105,7 +105,7 @@ export function installWorkspace({h,field,selectField,button,dialog,notice,run,i
     const daily={enabled:dailyEnabled.checked,time:time.input.value,sources:[...sourceChoices.filter(x=>x.input.checked).map(x=>x.id),...sources.input.value.split('\n')]};
     currentSettings=await call('settings.save',{settings:{...latest,daily,cache:{enabled:cache.checked}}});applyAppearance(currentSettings.appearance);ClientStore.cacheEnabled=currentSettings.cache.enabled;schedule();notice('设置已保存');return currentSettings;
   };
-  dialog('设置',h('h3',{},'Windows 本地库'),h('p',{class:'muted'},'数据库、原件、全文索引、设置和日报：'+state.root+'。NAS 主库单独管理；浏览器缓存和未提交草稿保留在客户端资料目录。'),button(isLocal()?'正在使用 Windows 本地库':'切换到 Windows 本地库',openLocal),button('ChatGPT 与 Dot 连接',libraryBridgeStatus,'secondary'),button('打开已有资料库 / 查看资料位置',()=>libraries()),button('搬迁当前库（复制到空目录）',async()=>{await save();await flushEditor();const plan=await invoke('pick_storage_root');dialog('确认迁移本地库',h('p',{},'从 '+plan.source+' 迁移至 '+plan.target),h('p',{},'需复制 '+plan.bytes+' 字节；目标可用 '+plan.free+' 字节。迁移会暂停本地写入、校验后切换。旧根目录完整保留。'),button('确认迁移此本地库',async()=>{const b=await call('move.commit',{id:plan.id});boot=b;if(isLocal())await activate(b);notice(b.rolledBack?b.error:'根目录已切换，旧库保留在 '+b.previousRoot);await settings();},'primary'));}),
+  dialog('设置',h('h3',{},'Windows 本地库'),h('p',{class:'muted'},'数据库、原件、全文索引、设置和日报：'+state.root+'。NAS 主库单独管理；浏览器缓存和未提交草稿保留在客户端资料目录。'),button(isLocal()?'正在使用 Windows 本地库':'切换到 Windows 本地库',openLocal),button('ChatGPT 与 Dot 连接',libraryBridgeStatus,'secondary'),button('打开已有资料库 / 查看资料位置',()=>libraries()),button('搬迁当前库（复制到空目录）',async()=>{await save();await flushEditor();const plan=await invoke('pick_storage_root');(dialog.protected ?? dialog)('确认迁移本地库',h('p',{},'从 '+plan.source+' 迁移至 '+plan.target),h('p',{},'需复制 '+plan.bytes+' 字节；目标可用 '+plan.free+' 字节。迁移会暂停本地写入、校验后切换。旧根目录完整保留。'),button('确认迁移此本地库',async()=>{const b=await call('move.commit',{id:plan.id});boot=b;if(isLocal())await activate(b);notice(b.rolledBack?b.error:'根目录已切换，旧库保留在 '+b.previousRoot);await settings();},'primary'));}),
    button('软件版本清理',releaseCleanup,'secondary'),h('h3',{},'缓存与每日简报'),h('label',{class:'check'},cache,'缓存已读取的资料；关闭后仍保留未提交草稿和已入库原件'),h('label',{class:'check'},dailyEnabled,'客户端运行时每日生成'),time.el,...sourceChoices.map(x=>x.el),sources.el,button('查看每日简报',()=>daily()),button('保存设置',save,'primary'));
  }
  async function linkedArchiveDialog(projectId,{singleFile=false,autoPick=true}={}){
@@ -163,7 +163,7 @@ export function installWorkspace({h,field,selectField,button,dialog,notice,run,i
    const needsSpace=singleFile||plan.crossVolume;
    const insufficient=needsSpace&&plan.availableBytes<plan.bytes;
    confirm.disabled=insufficient;
-   dialog('确认搬迁'+original+'并保留原路径',
+   (dialog.protected ?? dialog)('确认搬迁'+original+'并保留原路径',
     h('p',{},'原位置 '+plan.source),h('p',{},'WouldBag 归档位置 '+plan.target),
     h('p',{},(singleFile?'':plan.files+' 个文件，'+plan.folders+' 个子目录，')+plan.bytes.toLocaleString()+' 字节。'+(plan.project?' 项目 '+plan.project+'。':'')),
     needsSpace?h('p',{class:insufficient?'error':'muted'},'搬迁会先复制并校验。目标盘可用 '+plan.availableBytes.toLocaleString()+' 字节。'+

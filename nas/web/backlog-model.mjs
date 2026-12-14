@@ -99,6 +99,7 @@ function taskFields(input, path) {
     method: text(input.method, path + '.method', 4000),
     state: choice(input.state, ['todo', 'doing', 'review', 'blocked'], path + '.state', 'todo'),
     risk: text(input.risk, path + '.risk', 1500),
+    ...(flag(input.archived, path + '.archived') ? { archived: true } : {}),
     ...(priority ? { priority } : {}),
     ...(assignee ? { assignee } : {}),
     ...(dueDate ? { dueDate } : {}),
@@ -276,7 +277,7 @@ export function backlogProgress(plan) {
     return result;
   }
   function count(nodes = plan.stages) {
-    const tasks = nodes.flatMap(leaves);
+    const tasks = nodes.flatMap(leaves).filter(task=>!task.archived);
     return { done: tasks.filter(accepted).length, total: tasks.length };
   }
   function status(task) {

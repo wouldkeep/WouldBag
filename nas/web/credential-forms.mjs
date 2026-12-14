@@ -98,7 +98,7 @@ export function installCredentialForms({h,field,selectField,button,dialog,call},
   }
 
   function details(entry){
-    const remove=()=>dialog('移除凭据',h('p',{},'移除「'+entry.label+'」及其保存的所有字段？'),
+    const remove=()=>(dialog.protected ?? dialog)('移除凭据',h('p',{},'移除「'+entry.label+'」及其保存的所有字段？'),
       button('确认移除',async()=>{await call('vault.credential.remove',{id:entry.id});await back();},'primary'),
       button('取消',()=>details(entry),'quiet'));
     const reveal=button('在本机显示字段',async()=>{

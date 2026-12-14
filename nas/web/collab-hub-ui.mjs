@@ -279,7 +279,7 @@ export function installCollabHubUI({ h, button, dialog, request, notice, getProj
               notice(`已授权 ${result.agents} 个身份、${result.projects} 个项目，新增 ${result.fileGrants} 条文件授权。`);
             } finally { save.disabled = false; }
           }, 'primary');
-          dialog('应用工作区授权', h('p',{},'为现有 Agent 开启九项业务权限、三个模型范围和自动操作。现有项目的只读、排除和单独限制将改为完整业务授权。'),
+          (dialog.protected ?? dialog)('应用工作区授权', h('p',{},'为现有 Agent 开启九项业务权限、三个模型范围和自动操作。现有项目的只读、排除和单独限制将改为完整业务授权。'),
             h('p',{},'以后登记或批准的 Agent 继承完整业务权限。受保护文件按安全等级授予可用操作，凭据明文仍由所有者在本机查看。'),
             save);
         }, 'primary');
@@ -296,7 +296,7 @@ export function installCollabHubUI({ h, button, dialog, request, notice, getProj
               await openPermissionCenter();
             }
           }, 'primary');
-          dialog('统一已有业务授权', h('p', {}, '每个已启用身份在各项目单独获授的业务能力，将用于此资料库现有和新建项目。日常操作将自动执行。'),
+          (dialog.protected ?? dialog)('统一已有业务授权', h('p', {}, '每个已启用身份在各项目单独获授的业务能力，将用于此资料库现有和新建项目。日常操作将自动执行。'),
             h('p', {}, '明确排除、项目级限制、暂停、密钥和预算继续由各自的控制项管理。'),
             h('div', { class: 'wb-header-actions' }, button('返回', openPermissionCenter, 'quiet'), apply));
         }, 'secondary');
@@ -357,7 +357,7 @@ export function installCollabHubUI({ h, button, dialog, request, notice, getProj
                     save.disabled = false;
                   }
                 }, 'primary');
-                dialog('Codex 项目默认授权', h('div', { class: 'wb-settings-group' },
+                (dialog.protected ?? dialog)('Codex 项目默认授权', h('div', { class: 'wb-settings-group' },
                   h('p', {}, '为现有及未来项目开启 Codex 的全部项目权限和自动操作。设置会保存在当前工作区。'),
                   h('p', { class: 'muted' }, 'Codex 现有的单独授权将改为继承此默认值。项目级限制、禁用和紧急暂停仍优先执行。'),
                   h('div', { class: 'wb-header-actions' },
@@ -634,7 +634,7 @@ export function installCollabHubUI({ h, button, dialog, request, notice, getProj
           button(profile.enabled ? '暂停领取' : '恢复领取', () =>
             update({ action: 'toggle', id: profile.id, enabled: !profile.enabled }), 'secondary'),
           button('移除规则', () => {
-            dialog('移除自动领取规则', h('div', { class: 'wb-settings-group' },
+            (dialog.protected ?? dialog)('移除自动领取规则', h('div', { class: 'wb-settings-group' },
               h('p', {}, '移除后停止领取新任务。可以在任务列表查看已经启动的任务。'),
               button('确认移除规则', async () => {
                 document.querySelector('#dialog')?.close();
@@ -743,7 +743,7 @@ export function installCollabHubUI({ h, button, dialog, request, notice, getProj
                 const ticket = await request(`/hub/tasks/${encodeURIComponent(t.id)}/prepare-external-codex`, {
                   method: 'POST', data: { projectId: t.projectId, worktree: path.value.trim(), confirmed: true },
                 });
-                dialog('外部 Codex 接入已准备', h('div', { class: 'wb-settings-group' },
+                (dialog.protected ?? dialog)('外部 Codex 接入已准备', h('div', { class: 'wb-settings-group' },
                   h('strong', {}, t.title),
                   h('p', {}, '本机任务凭据已加密保存。外部执行器可使用这个文件领取原任务。'),
                   h('code', {}, ticket.ticketPath),
@@ -874,7 +874,7 @@ export function installCollabHubUI({ h, button, dialog, request, notice, getProj
                   await onRefresh();
                 } finally { save.disabled = false; }
               }, 'primary');
-              dialog('设置文件授权', h('p',{},f.displayName+' · '+f.securityLevel),
+              (dialog.protected ?? dialog)('设置文件授权', h('p',{},f.displayName+' · '+f.securityLevel),
                 h('p',{class:'muted'},'按文件安全等级授予持续访问权，可随时撤销。'),selected,save);
             }, 'secondary'),
             button('撤销全部访问', async () => {
@@ -984,6 +984,7 @@ export function installCollabHubUI({ h, button, dialog, request, notice, getProj
       h('div', { class: 'wb-header-actions' }, copyBtn, closeBtn));
 
     dialog(`一次性签发凭证 · ${agentId}`, panel);
+    dialog.guard?.({protected:true, warning:'此凭证仅显示一次。确认已安全保存并退出吗？'});
     dlgEl?.addEventListener('close', onDialogExit, { once: true });
     dlgEl?.addEventListener('wouldbag-dialog-change', onDialogExit, { once: true });
   }

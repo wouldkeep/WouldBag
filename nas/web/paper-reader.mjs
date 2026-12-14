@@ -48,10 +48,19 @@ export function installPaperReader({h,button,dialog,field,notice,invoke,readAsse
     const readingMode=h('select',{'aria-label':'PDF 阅读模式'},h('option',{value:'paged'},'单页翻页'),h('option',{value:'continuous'},'连续滚动'));
     try{readingMode.value=localStorage.getItem(pageModeKey)==='continuous'?'continuous':'paged';}catch{readingMode.value='paged';}
     const zoom=h('select',{'aria-label':'PDF 缩放'},...[75,100,125,150,175].map(value=>h('option',{value:value/100},value+'%')));
-    zoom.value='1';
+    zoom.prepend(h('option',{value:'fit'},'适合宽度'));
+    zoom.value=matchMedia('(max-width:700px)').matches?'fit':'1';
+    function scaledPage(page) {
+      if (zoom.value !== 'fit') return page.getViewport({scale:Number(zoom.value)});
+      const baseWidth=page.getViewport({scale:1}).width;
+      const room=Math.max(1,viewportArea.clientWidth-26);
+      return page.getViewport({scale:Math.min(1.75,room/baseWidth)});
+    }
     const ask=button('就选区问 AI',question,'primary');
     ask.onmousedown=event=>{if(event.button===0)event.preventDefault();};
     const aiToggle=button('AI 问答',()=>showSide(side.hidden),'secondary');
+    const backButton=button('← 返回',()=>leaveFullscreen(),'quiet history-back');
+    backButton.hidden=true;
     const fullButton=button('全屏阅读',()=>fullscreen?leaveFullscreen():enterFullscreen(),'secondary');
     const links=h('div',{class:'paper-controls'});
     const side=h('aside',{class:'paper-sidebar','aria-label':'论文 AI 问答'});
@@ -75,7 +84,7 @@ export function installPaperReader({h,button,dialog,field,notice,invoke,readAsse
     const pdfColumn=h('div',{class:'paper-document'},h('div',{class:'paper-page-status'},info,selectionStatus),viewingArea);
     const layout=h('div',{class:'paper-layout'},pdfColumn,side);
     const root=h('section',{class:'paper-reader','aria-label':'PDF 原文阅读'},
-      h('header',{class:'paper-header'},h('h3',{},'PDF 原文'),h('span',{class:'paper-document-title'},record.title),
+      h('header',{class:'paper-header'},backButton,h('h3',{},'PDF 原文'),h('span',{class:'paper-document-title'},record.title),
         h('div',{class:'paper-controls'},previous,pageInput,next,readingMode,zoom,ask,aiToggle,fullButton),links),layout);
     composer.append(selectedQuote,query.el,h('label',{class:'check'},neighbors,'同时发送前后相邻页片段'),
       h('p',{class:'muted'},'发送时会向当前 AI 服务提供选区和选定的上下文。'),
@@ -115,8 +124,8 @@ export function installPaperReader({h,button,dialog,field,notice,invoke,readAsse
     async function enterFullscreen() {
       if(!live()||fullscreen)return;
       placeholder=document.createComment('paper-reader');root.before(placeholder);document.body.append(root);
-      fullscreen=true;root.classList.add('paper-fullscreen');fullButton.textContent='退出全屏';showSide(true);
-      focusBefore();
+      fullscreen=true;root.classList.add('paper-fullscreen');fullButton.hidden=true;backButton.hidden=false;
+      backButton.focus({preventScroll:true});
       try{
         if(native()&&document.querySelector('#toggle-fullscreen')?.getAttribute('aria-pressed')!=='true'){
           await invoke('set_reader_fullscreen',{enabled:true});
@@ -130,7 +139,7 @@ export function installPaperReader({h,button,dialog,field,notice,invoke,readAsse
 
     async function leaveFullscreen(systemExited=false) {
       if(!fullscreen)return;
-      fullscreen=false;root.classList.remove('paper-fullscreen');fullButton.textContent='全屏阅读';
+      fullscreen=false;root.classList.remove('paper-fullscreen');fullButton.hidden=false;backButton.hidden=true;
       if(placeholder?.isConnected){placeholder.replaceWith(root);focusBefore();}else root.remove();
       placeholder=null;
       const exit=systemFull&&!systemExited;systemFull=false;
@@ -140,8 +149,9 @@ export function installPaperReader({h,button,dialog,field,notice,invoke,readAsse
 
     const onFullscreenChange=()=>{if(fullscreen&&systemFull&&!native()&&!document.fullscreenElement)leaveFullscreen(true);};
     const exitKey=event=>{
-      if(event.key==='Escape'&&fullscreen&&!document.querySelector('#dialog[open]')){
-        event.preventDefault();event.stopPropagation();leaveFullscreen().catch(error=>notice(error.message,true));
+      if(fullscreen&&!event.isComposing&&!event.defaultPrevented&&!document.querySelector('dialog[open],.assistant-panel:not([hidden])')&&
+        (event.key==='Escape'||(event.altKey&&event.key==='ArrowLeft'))){
+        event.preventDefault();event.stopPropagation();if(!event.repeat)leaveFullscreen().catch(error=>notice(error.message,true));
       }
     };
 
@@ -281,7 +291,7 @@ export function installPaperReader({h,button,dialog,field,notice,invoke,readAsse
       try {
         const page=await pdf.getPage(number);
         if(!current())return;
-        const viewport=page.getViewport({scale:Number(zoom.value)});
+        const viewport=scaledPage(page);
         if(slot!==viewportArea)measureSlot(slot,estimateHeight(viewport));
         if(viewport.width*viewport.height>maxPagePixels)throw Error('页面尺寸过大，请调低缩放后重试。');
         const canvas=h('canvas',{'aria-label':'第 '+number+' 页 PDF 原文'});
@@ -366,7 +376,7 @@ export function installPaperReader({h,button,dialog,field,notice,invoke,readAsse
       if(!isContinuous())return show(number,false);
       const page=await pdf.getPage(number);
       if(seq!==serial||!live())return;
-      const estimate=estimateHeight(page.getViewport({scale:Number(zoom.value)}));
+      const estimate=estimateHeight(scaledPage(page));
       const fragment=document.createDocumentFragment();
       slots=Array.from({length:pdf.numPages},(_,index)=>{
         const slot=h('div',{class:'paper-scroll-slot','data-pdf-index':index,'aria-label':'PDF 第 '+(index+1)+' 页'});
@@ -497,6 +507,18 @@ export function installPaperReader({h,button,dialog,field,notice,invoke,readAsse
     }
 
     function reflow() {changeMode(pageNumber).catch(error=>{if(live())info.textContent='无法切换阅读布局。'+(error.message??String(error));});}
+    // Reflow on a genuine width change, not on every paint of the PDF.
+    let lastWidth = 0, resizeFrame = 0;
+    const sizeWatch = new ResizeObserver(() => {
+      const width = viewportArea.clientWidth;
+      if (!width || width === lastWidth) return;
+      lastWidth = width;
+      if (pdf && zoom.value === 'fit' && live()) {
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(() => { if (pdf && live()) reflow(); });
+      }
+    });
+    sizeWatch.observe(viewportArea);
     pageInput.onchange=()=>show(Number(pageInput.value));zoom.onchange=reflow;
     readingMode.onchange=()=>{try{localStorage.setItem(pageModeKey,readingMode.value);}catch{}reflow();};
     viewportArea.onscroll=scheduleVisiblePages;
@@ -508,6 +530,7 @@ export function installPaperReader({h,button,dialog,field,notice,invoke,readAsse
     const observer=new MutationObserver(()=>{
       if(root.isConnected&&(!fullscreen||placeholder?.isConnected))return;
       disposed=true;observer.disconnect();document.removeEventListener('selectionchange',capture);
+      sizeWatch.disconnect();cancelAnimationFrame(resizeFrame);
       document.removeEventListener('fullscreenchange',onFullscreenChange);document.removeEventListener('keydown',exitKey,true);
       leaveFullscreen().catch(()=>{});
       readerResize.disconnect();clearPages();

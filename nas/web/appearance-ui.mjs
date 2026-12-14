@@ -86,7 +86,7 @@ export function installAppearance({h,button,dialog,notice,load,save}){
   ].map(([label,colors])=>{const b=button(label,()=>{draft={...draft,backgroundColor:colors.backgroundColor,textColor:colors.textColor,panelColor:colors.panelColor};sync();update();},'palette-chip');b.style.setProperty('--chip-bg',colors.backgroundColor);b.style.setProperty('--chip-ink',colors.textColor);return b;}));
   const name=h('input',{type:'text',maxlength:24,placeholder:'例如：晚间阅读','aria-label':'外观方案名称'}),presetList=h('div',{class:'appearance-preset-list'});
   function showPresets(){presetList.replaceChildren(...presets.map((p,i)=>h('div',{class:'preset-row'},button(p.name,()=>{draft=normalizeAppearance(p.appearance);sync();update();}),button('删除',()=>{presets.splice(i,1);showPresets();update();},'quiet'))));}
-  const cancel=button('取消',()=>host.close()),commit=button('保存外观',async()=>{
+  const cancel=button('取消',()=>dialog.dismiss ? dialog.dismiss() : host.close()),commit=button('保存外观',async()=>{
    if(saving)return;saving=true;commit.disabled=true;cancel.disabled=true;host.querySelector('#dialog-close').disabled=true;status.textContent='正在保存外观…';
    try{
     const result=await save({appearance:normalizeAppearance(draft),appearancePresets:presets,appearanceBackup:backup});
@@ -106,10 +106,11 @@ export function installAppearance({h,button,dialog,notice,load,save}){
    h('footer',{class:'appearance-actions'},h('span',{class:'muted'},'取消或关闭会撤销本次预览'),cancel,commit));
   function sync(){for(const [k,c] of Object.entries(controls)){c.text.value=draft[k];c.picker.value=draft[k];}font.value=draft.font;size.value=String(draft.fontSize);opacity.value=String(draft.pageOpacity);topOpacity.value=String(draft.topBarOpacity);shadeControl.value=String(draft.shade);imageInfo.textContent=draft.backgroundImage?'已选择背景图片':'';}
   function update(){dirty=true;const safe=applyAppearance(draft),warnings=appearanceWarnings(draft);sizeValue.textContent=safe.fontSize+' px';opacityValue.textContent=safe.pageOpacity+'%';topValue.textContent=safe.topBarOpacity+'%';shadeValue.textContent=safe.shade+'%';status.textContent=warnings.join(' ')||'文字对比度 '+contrastRatio(safe.textColor,safe.panelColor).toFixed(1)+' : 1，清晰可读';status.classList.toggle('error',warnings.length>0);}
-  function cleanup(revert=true){if(closed)return;closed=true;opened=false;++imageTask;host.classList.remove('appearance-dialog');host.removeEventListener('close',onClose);host.removeEventListener('cancel',onCancel);host.removeEventListener('wouldbag-dialog-change',onChange);if(revert&&dirty)applyAppearance(original);}
-  const onClose=()=>cleanup(),onCancel=e=>{if(saving)e.preventDefault();else cleanup();},onChange=()=>cleanup();
-  dialog('背景与字体',body);opened=true;host.classList.add('appearance-dialog');host.addEventListener('close',onClose);host.addEventListener('cancel',onCancel);host.addEventListener('wouldbag-dialog-change',onChange);
+  function cleanup(revert=true){if(closed)return;closed=true;opened=false;++imageTask;host.classList.remove('appearance-dialog');host.removeEventListener('close',onClose);host.removeEventListener('wouldbag-dialog-change',onChange);if(revert&&dirty)applyAppearance(original);}
+  const onClose=()=>cleanup(),onChange=()=>cleanup();
+  dialog('背景与字体',body);opened=true;host.classList.add('appearance-dialog');host.addEventListener('close',onClose);host.addEventListener('wouldbag-dialog-change',onChange);
   showPresets();sync();update();dirty=false;
+  dialog.guard?.({dirty:()=>dirty, busy:()=>saving});
  }
  return {open};
 }

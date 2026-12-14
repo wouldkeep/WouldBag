@@ -38,6 +38,7 @@ export function installProjectPackage({ h, button, dialog, closeDialog, invoke, 
       cancel.disabled = true;
       status.textContent = '正在取消打包…';
     }, 'secondary');
+    cancel.setAttribute('data-dialog-interrupt', '');
     cancel.hidden = true;
     let restart=false;
     const begin = button('导出 ZIP', async () => {

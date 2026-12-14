@@ -198,12 +198,13 @@ export class Library {
     });
   }
   initialized() { return !!this.db.prepare('SELECT 1 FROM users LIMIT 1').get(); }
-  initialize(name, password) {
+  initialize(name, password, onCreated) {
     must(typeof name === 'string' && name.trim().length >= 1 && name.length <= 80 && typeof password === 'string' && password.length >= 12 && password.length <= 256, 'INVALID_LOGIN', '账户名称不能为空，密码至少 12 个字符');
     return this.transaction(() => {
       must(!this.initialized(), 'ALREADY_INITIALIZED', '知识库已经初始化', 409);
       const salt = randomBytes(32).toString('hex'), id = uuid();
       this.db.prepare('INSERT INTO users VALUES(?,?,?,?)').run(id, name, salt, scryptSync(password, salt, 64).toString('hex'));
+      onCreated?.();
       return { initialized: true, instanceId: this.setting('instanceId') };
     });
   }
@@ -312,7 +313,7 @@ export class Library {
     if (!r.deletedAt) this.#indexRecord(r);
     return r;
   }
-  create(actor, input, { allowCanonical = false, id = uuid(), ideaMetadata, ideaWrite } = {}) {
+  create(actor, input, { allowCanonical = false, id = uuid(), ideaMetadata, ideaWrite, applyAutomation = true } = {}) {
     must(actor.role === 'owner' || actor.role === 'agent', 'FORBIDDEN', '此角色不能创建资料', 403);
     const r = normalize(input); if(r.kind==='idea') {owner(actor);must(ideaWrite===IDEA_WRITE,'IDEA_API_REQUIRED','Use the validated ideas API',409);} this.validateReferences(actor, r);
     if (actor.role === 'agent') { r.lifecycle = 'candidate'; r.verification = 'unverified'; must(r.projectIds.length && r.projectIds.every(p => actor.projects.includes(p)), 'FORBIDDEN', '超出 Agent 项目范围', 403); }
@@ -320,7 +321,7 @@ export class Library {
     Object.assign(r, { id, revision: 1, createdAt: now(), updatedAt: now(), createdBy: actor.id });
     if (ideaMetadata && r.kind === 'idea') Object.assign(r, ideaMetadata);
     this.applyRules(r);this.persist(r);
-    if(r.kind==='resource'&&r.body&&parse(this.setting('rules')||'{}').autoSummary)this.ask(actor,{query:'总结这份资料，区分来源事实与需要核查的解释。',ids:[r.id],kind:'summary',route:'local'});
+    if(applyAutomation&&r.kind==='resource'&&r.body&&parse(this.setting('rules')||'{}').autoSummary)this.ask(actor,{query:'总结这份资料，区分来源事实与需要核查的解释。',ids:[r.id],kind:'summary',route:'local'});
     return r;
   }
   propose(actor, data) {

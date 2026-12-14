@@ -1,5 +1,5 @@
 // Public build facts, shared by this frontend and server. No library identity or location.
-export const BUILD_VERSION='0.2.8-rc16.workspace.2';
+export const BUILD_VERSION='0.2.8-rc16.workspace.3';
 export const DEFAULT_NAS_ORIGIN='';
 export const STANDALONE_RELEASE=false;
 export const EXPECTED_SCHEMA=7;

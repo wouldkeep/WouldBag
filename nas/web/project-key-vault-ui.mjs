@@ -49,7 +49,7 @@ export function installProjectKeyVault({h,button,field,selectField,dialog,call,p
       try{await call('vault.revoke',{keyId:key.id,...target});await open(key.id);}
       catch(error){status.textContent=error.message;confirm.disabled=false;}
     },'primary');
-    dialog('撤销授权',h('p',{},title),
+    (dialog.protected ?? dialog)('撤销授权',h('p',{},title),
       h('p',{class:'muted'},'撤销后该授权立即停止接受新调用。已经提交给模型服务的请求可能仍会执行。'),
       confirm,status,button('取消',()=>open(key.id),'quiet'));
   }
@@ -120,7 +120,7 @@ export function installProjectKeyVault({h,button,field,selectField,dialog,call,p
       grantForm(key,availableProjects),
       button('查看此密钥调用日志',()=>logs(key.id),'secondary'),
       button('返回密钥库',()=>open(),'quiet'),button('移除此密钥…',()=>{
-        dialog('移除模型密钥',h('p',{},'移除「'+key.label+'」及其授权和调用记录？'),
+        (dialog.protected ?? dialog)('移除模型密钥',h('p',{},'移除「'+key.label+'」及其授权和调用记录？'),
           button('移除密钥',async()=>{await call('vault.remove',{keyId:key.id});await open();},'primary'),
           button('取消',()=>open(key.id),'secondary'));
       },'quiet'));
@@ -212,7 +212,7 @@ export function installProjectKeyVault({h,button,field,selectField,dialog,call,p
         try { await call('vault.workspace-grants',{enabled:true,applyExisting:true}); await open(); }
         finally { apply.disabled=false; }
       },'primary');
-      dialog('授权全部模型', h('p',{},`为本库 ${state.keys.length} 把模型密钥开启全部项目及通用任务的持续调用，并将此方式用于以后新增的模型密钥。已有额度继续生效。`),apply);
+      (dialog.protected ?? dialog)('授权全部模型', h('p',{},`为本库 ${state.keys.length} 把模型密钥开启全部项目及通用任务的持续调用，并将此方式用于以后新增的模型密钥。已有额度继续生效。`),apply);
     },'primary');
     const full = state.keys.filter(key=>[state.allProjectGrants,state.generalGrants].every(grants=>
       grants.some(grant=>grant.keyId===key.id && grant.mode==='persistent'))).length;

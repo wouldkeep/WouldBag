@@ -8,7 +8,7 @@ const stateDir = resolve('.runtime/state');
 const objectsDir = resolve('.runtime/objects');
 const port = Number(process.env.WOULDBAG_REVIEW_PORT ?? 49723);
 if (!Number.isSafeInteger(port) || port < 0 || port > 65535) throw Error('Invalid local port');
-const config = { stateDir, objectsDir, host:'127.0.0.1', port, secureCookies:false,
+const config = { stateDir, objectsDir, host:'127.0.0.1', localPreview:true, port, secureCookies:false,
   allowedOrigins:[], allowedHosts:['127.0.0.1','localhost','[::1]'] };
 config.backupRoot = resolve('.runtime/backups');
 config.nasProjects = false;

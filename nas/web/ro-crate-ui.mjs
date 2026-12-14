@@ -61,6 +61,7 @@ export function installROCrate({ h, button, field, dialog, request }) {
         cancel.disabled = true;
         await request(job + '/cancel', { method: 'POST', data: {} });
       });
+      cancel.setAttribute('data-dialog-interrupt', '');
       cancel.hidden = true;
       const start = button('导出 ZIP', async () => {
         if (!confirmed.checked || running) return;

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WouldBag 使用手册</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./manual.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast">
+  <div><span class="badge">WouldBag · Windows x64 本机试用版</span>
+  <h1>WouldBag 使用手册</h1>
+  <p>从 EXE 安装、建立独立试用库，再用合成项目试用助手和 MCP。手册可离线阅读。</p>
+  <small>安装版与源码说明 · Windows 11 x64 实测 · 2026-12-14</small></div>
+  <a class="back" href="./">返回工作台</a>
+</header>
+<div class="layout">
+<nav aria-label="目录">
+ <a href="#install">01 安装与启动</a><a href="#start">02 首次设置与手册</a>
+ <a href="#trust">03 信任及撤回</a><a href="#assistant">04 AI 助手管理</a>
+ <a href="#mcp">05 选接入方式</a><a href="#chatgpt">06 ChatGPT</a><a href="#claude">07 Claude</a>
+ <a href="#gemini">08 Gemini</a><a href="#dsh">09 DSH</a><a href="#check">10 验证与排查</a>
+ <a href="#remove">11 卸载与保留数据</a><a href="#developer">开发者附录</a>
+</nav>
+<main id="main">
+<section id="install">
+ <span class="kicker">01 · Windows 安装版</span>
+ <h2>安装与启动</h2>
+ <p class="status">这个版本是 Windows x64 本机隔离试用版，不是更新现有 WouldBag 的安装器。只给当前 Windows 账户安装，不要以管理员身份运行。</p>
+ <p class="callout"><strong>预发布未签名：</strong>本次 Windows x64 预发布没有 Authenticode 签名；Windows SmartScreen、Smart App Control 或单位的安全策略可能警告或阻止。不要关闭或绕过安全控制。受管电脑或正式资料请等待可信签名版。 SHA-256 不是发布者签名。</p>
+ <ol>
+  <li><strong>先查前置条件和来源。</strong>使用 64 位 Windows x64，需 <strong>.NET Framework 4.8 或更新的 4.x</strong> 和 <strong>Microsoft Edge WebView2 Evergreen Runtime</strong>。实测 Windows 11 x64，其他版本未实测。WebView2 是运行环境，不只是安装 Edge 浏览器；若缺少请用 <a href="https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download" target="_blank" rel="noopener noreferrer">微软官方 WebView2 下载页</a>的 x64 独立安装程序。WouldBag 安装器不会下载任何组件；Node.js 已内带，不需另外安装才能打开 WouldBag。</li>
+  <li><strong>核对安装文件。</strong>只从可信渠道取得 <code>WouldBag-Setup-x64.exe</code>。把文件算出的 SHA-256 与同次交付的校验单比较。若交付标注「已签名」，还应在文件属性的「数字签名」检查签名有效且发布者与声明一致；若交付标注未签名，哈希只能核对文件是否和校验单一致，不能证明发布者身份。遇 Windows 安全策略拦截请停下来，不要关闭或绕过防护。</li>
+  <li><strong>双击 EXE。</strong>安装窗口显示用途和目录：程序在 <code>%LOCALAPPDATA%\Programs\WouldBag-Local-Review</code>，试用数据在 <code>%LOCALAPPDATA%\WouldBag-Local-Review-Data</code>。这是环境变量写法，不是账户名；不支持在安装器中改目录。核对后点底部「安装」，右边是「取消」。试用版不导入原资料、不连 NAS、不注册开机启动；已有同名试用安装时不会覆盖。</li>
+  <li><strong>安装完成后启动。</strong>在同一窗口底部点「打开」即刻启动，或点「完成」仅退出安装器。下次从 Windows「开始」搜索并打开 <strong>WouldBag 本机试用版</strong>，不要误选现有正式版。若已安装较旧的同名试用版，请先看<a href="#remove">卸载与保留数据</a>。</li>
+ </ol>
+ <figure><img src="./manual-images/win-setup.png" loading="lazy" alt="安装程序实拍：中部列出安装范围和两个目录，底部可选「安装」或「取消」。"><figcaption>安装程序实拍：中部列出安装范围和两个目录，底部可选「安装」或「取消」。</figcaption></figure><figure><img src="./manual-images/win-installed.png" loading="lazy" alt="安装完成实拍：从底部「打开」立即试用，也可以从 Windows「开始」打开「WouldBag 本机试用版」。"><figcaption>安装完成实拍：从底部「打开」立即试用，也可以从 Windows「开始」打开「WouldBag 本机试用版」。</figcaption></figure>
+</section>
+
+<section id="start">
+ <span class="kicker">02 · 已安装的本机工作台</span>
+ <h2>首次设置与打开内置手册</h2>
+ <ol>
+  <li>第一次打开，工作台中间会出现<a href="#trust">信任模式</a>和本机知识库设置。在顶部填「账户」和密码（至少 12 个字符）；这是这个试用库的本机登录，不是 Windows、ChatGPT 或 GitHub 账户。图中是空白示例。还没创建账户也可点设置区下方的「打开使用手册」。</li>
+  <li>首次试用推荐保留中段默认「最小权限（推荐）」，然后点设置区底部的「建立知识库」。较高信任需要你主动勾选确认。卸载后重装如果保留原试用数据，不会再用空库覆盖，而是继续原试用设置。</li>
+  <li>进入工作台后，在<strong>左侧导航底部</strong>点「使用手册 · MCP 接入」。窄窗口先用左上角导航按钮。安装版在独立内置窗口打开手册，无需登录网页或连网；关手册窗口的「×」可回到工作台。</li>
+  <li>想在不安装的情况下查看说明，用同次交付的 <code>WouldBag-Manual.zh-CN.html</code>。静态预览没有任何工作台功能。</li>
+ </ol>
+ <figure><img src="./manual-images/win-first-start.png" loading="lazy" alt="安装版实拍：中间弹窗先填账户与密码，默认选中「最小权限（推荐）」，下方「建立知识库」。"><figcaption>安装版实拍：中间弹窗先填账户与密码，默认选中「最小权限（推荐）」，下方「建立知识库」。</figcaption></figure><figure><img src="./manual-images/win-guide-entry.png" loading="lazy" alt="安装版实拍：工作台左侧下部可见「使用手册 · MCP 接入」；此处是合成空库。"><figcaption>安装版实拍：工作台左侧下部可见「使用手册 · MCP 接入」；此处是合成空库。</figcaption></figure><figure><img src="./manual-images/win-guide-open.png" loading="lazy" alt="安装版实拍：内置手册是独立窗口；标题与这份安装版说明一致。"><figcaption>安装版实拍：内置手册是独立窗口；标题与这份安装版说明一致。</figcaption></figure>
+</section>
+
+<section id="trust">
+ <span class="kicker">03 · 谁可以做什么</span>
+ <h2>助手信任模式</h2>
+ <p class="status">工作区图来自 WouldBag 自有界面中的合成项目试验；安装图来自独立 Windows x64 试用构建。</p>
+ <dl class="cards">
+  <div><dt>最小权限（推荐）</dt><dd>默认只让无模型费的本机工具读取选定项目，普通修改和其他模型均关闭。</dd></div>
+  <div><dt>仅名单受信</dt><dd>默认不授权其他模型。可逐个设成「停用」「只读」「常规管理」。适合有多个模型、但只希望部分模型参与管理的团队。</dd></div>
+  <div><dt>高信任</dt><dd>本机管理员需明确选择并确认。已有及后来登记、已验证并获该项目授权的密钥库模型，默认可以预览常规管理；不会获得其他项目或主机权限。</dd></div>
+ </dl>
+ <p>左侧导航底部打开「助手信任模式」；也可在「管理工作区」内点「信任设置」。切换模式后使用「保存信任模式」；仅修改一个模型时改该行的下拉框，再点「保存单项」。降级或单项修改会使旧预览失效。</p>
+ <p class="callout">三档均不启用或提高模型预算、不打开 MCP 免验证、不改变已有项目/账户授权、不读取密钥、不外发资料、不执行命令或不可逆删除。所有写入都需管理员确认。紧急暂停与原有项目排除规则继续有效。备份恢复后，管理信任回到最小权限；旧会话与待确认操作不可继续使用。</p>
+ <figure><img src="./manual-images/trust.png" width="1366" height="768" loading="lazy" alt="实测：先在信任弹窗中间选等级和勾选确认，再点左侧「保存信任模式」。改单个模型使用底部右侧的「保存单项」。"><figcaption>实测：先在信任弹窗中间选等级和勾选确认，再点左侧「保存信任模式」。改单个模型使用底部右侧的「保存单项」。</figcaption></figure>
+</section>
+
+<section id="assistant">
+ <span class="kicker">04 · 真正改动记录，而不只是聊天</span>
+ <h2>从 AI 助手管理工作区</h2>
+ <ol>
+  <li>点工作台右侧的悬浮 AI 助手，再点对话输入区上方的「管理工作区」。</li>
+  <li>选「工作区项目」与「工具或模型」。默认「本机操作助手（无模型费）」；即使还没配支付模型，也能运行。搜索或读取只在本机面板显示；不把结果发给模型。</li>
+  <li>在「操作」里选择工具并填写表单，点击「预览 / 读取」。可搜读项目内的笔记和资料、新建笔记、登记文字资料、修改项目/条目标题或正文、加标签、归档/恢复资料、管理项目任务。顶级私密项目只能由本机管理员用无模型费工具新建。档案链接只登记，不替你下载。</li>
+  <li>想让已登记的模型理解自然语言时，选已有项目授权、可用且在权限范围内的模型，在「让已授权模型拟议操作」写请求并点「让模型拟议」。若是外部模型，确认只发送你在该框输入的内容。模型只填写一个草案，不自动读取或修改记录。</li>
+  <li>核对「待确认的工作区操作」中的项目、目标和拟改内容。无误再点「确认执行」，或点「取消预览」。五分钟未确认、信任或版本变化、切换管理员会话均须重新预览。</li>
+  <li>执行后看「执行完成」与结果卡。点「操作审计」可复查时间、决定和是否完成。已归档的任务可恢复，仍保留原来的编号和依赖关系。</li>
+ </ol>
+ <figure><img src="./manual-images/assistant-entry.png" width="375" height="667" loading="lazy" alt="实测：375 像素窄屏。AI 助手右下打开后，「管理工作区」在输入框正上方。"><figcaption>实测：375 像素窄屏。AI 助手右下打开后，「管理工作区」在输入框正上方。</figcaption></figure><figure><img src="./manual-images/confirm.png" width="1366" height="768" loading="lazy" alt="实测：点击中段的「预览 / 读取」后，同页下方显示明确的改动与「确认执行」「取消预览」。"><figcaption>实测：点击中段的「预览 / 读取」后，同页下方显示明确的改动与「确认执行」「取消预览」。</figcaption></figure><figure><img src="./manual-images/result.png" width="1366" height="768" loading="lazy" alt="实测：确认后，从下部结果卡核对条目名称和修订。"><figcaption>实测：确认后，从下部结果卡核对条目名称和修订。</figcaption></figure><figure><img src="./manual-images/audit.png" width="1366" height="768" loading="lazy" alt="实测：「操作审计」列出何时预览、何时完成及管理员确认。"><figcaption>实测：「操作审计」列出何时预览、何时完成及管理员确认。</figcaption></figure>
+</section>
+
+<section id="mcp">
+ <p class="status">公开版只包含 WouldBag 自有界面的合成演示图片；第三方产品保留已核对的文字步骤和官方链接。云端空表单可见不代表账号具备发布、认证或调用权限。阅读本手册不代表仓库已经发布安装包。</p>
+ <span class="kicker">05 · 产品与传输不是一回事</span>
+ <h2>先选正确的接入方式</h2>
+ <table>
+ <thead><tr><th>你使用的入口</th><th>接法</th><th>第一步应验证什么</th></tr></thead>
+ <tbody>
+  <tr><td>Windows 本机客户端、Claude Code、Gemini CLI、DSH 的本机 Web 配置</td><td>本机 stdio：由客户端启动受信程序，不需要把电脑端口开放到互联网。</td><td>检查普通用户可见的工具列表，只运行合成只读工具。</td></tr>
+  <tr><td>ChatGPT / Claude / Gemini 的云端网页</td><td>该平台支持时，使用独立、经过审核的 HTTPS MCP 服务和该平台支持的认证。云端无法访问你电脑的回环地址。</td><td>在独立账号或测试工作区内核对适用计划、工具列表、认证和权限。</td></tr>
+ </tbody>
+ </table>
+ <p>这个 Windows 试用安装包不提供公开或本机可接入工作区的 MCP 服务，也没有附带 ChatGPT 插件包、Claude Desktop 扩展安装包或正式库配对功能。以下仅用于核对客户端接入路径和合成演练。不要把工作台网址、内部 REST 接口或访问凭据当作 MCP URL，也不要给真实 WouldBag 数据库加公网转发。</p>
+ <p><strong>不依赖账号的演练：</strong>将试用版程序目录中的 <code>app/tools/demo-mcp.mjs</code> 复制到全新的空文件夹。下方 CLI 命令从那一目录运行；请使用独立可信的 Node.js，不要把试用库或正式库目录当作演练目录。这个标准输入输出 MCP 只返回固定合成回执，不读 WouldBag 数据库、密钥或其他文件，也不需要任何服务端账号。演练结束可删除该临时配置；它不是生产接入。</p>
+</section>
+
+<section id="chatgpt">
+ <span class="kicker">06 · ChatGPT</span>
+ <h2>ChatGPT：从插件页添加远程 MCP</h2>
+ <p class="status">2026-12-14 · Windows Edge，已登录简体中文网页版。实拍核对到空白配置表单。没有创建、安装或发布插件，也没有验证远程工具调用。</p>
+ <ol>
+  <li>打开 <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">ChatGPT 插件页</a>，点页面右上角的「添加」，选择「添加自定义 MCP 服务器」。不要选「创建插件」或「上传插件压缩包」，那是不同的入口。</li>
+  <li>弹窗上部是「名称」和可选描述。中段「连接」中选择「服务器 URL」，使用独立测试服务的 HTTPS MCP 网址；只有已有、获批准的隧道时才用「隧道」。本机回环地址不是云端可调用的地址。</li>
+  <li>往下检查「身份验证」，要与测试服务相符。验收时的默认值是 OAuth，不要为求接通而改选无需认证。只有在核对测试服务、工具范围和接收方后，才考虑勾选底部「我已了解，并希望继续」再点右下「创建为插件」。本次核对了空白表单，停在提交前；公开手册不分发第三方界面截图。</li>
+  <li>首次启动只允许合成只读工具，确认工具清单和回执都符合预期；再单独评估是否绑定数据。能看到表单不等于当前账号获准创建、发布，或获准使用写入类 MCP 工具。</li>
+ </ol>
+
+ <p><strong>桌面版与目录：</strong>独立 MCP 应用与插件分发不是一回事；桌面端的本机 MCP 也不能把 stdio 脚本粘进网页的 URL 栏。账号、工作区和传输的限制以 <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt" target="_blank" rel="noopener noreferrer">OpenAI 自定义 MCP 指南</a>及 <a href="https://help.openai.com/en/articles/20001256-plugins-in-chatgpt" target="_blank" rel="noopener noreferrer">插件指南</a>为准。</p>
+</section>
+
+<section id="claude">
+ <span class="kicker">07 · Claude</span>
+ <h2>Claude Code：本机 stdio 已实测</h2>
+ <p>版本 2.1.346。以下命令在新建合成项目目录和空配置中实测；不需要 Claude 账号即可做本机连接检查。</p>
+ <ol>
+  <li>在放了演练文件的目录运行 <code>claude --version</code>，确认它是 Claude Code，而不是 Claude Web 或 Desktop 的普通聊天窗口。</li>
+  <li><pre><code>claude mcp add --transport stdio --scope local wouldbag-demo -- node ./demo-mcp.mjs</code></pre>确认输出新增了 <code>wouldbag-demo</code>，作用域为目前项目的本机配置。</li>
+  <li><pre><code>claude mcp list</code></pre>确认 <code>wouldbag-demo</code> 显示 <strong>Connected</strong>。这证明客户端连通，不代表订阅对话内已调用。可在登录后另做合成只读回执检查。</li>
+ </ol>
+
+ <h3>Claude 网页：远程连接器</h3>
+ <p class="status">2026-12-14 · Windows Edge，已登录简体中文网页版。实拍到第 1 步空白表单；没有填入地址、点击「继续」或安装连接器。</p>
+ <ol>
+  <li>从左侧「插件」进入目录。页面上方可选「连接器」筛选；在目录右上方点「添加」。</li>
+  <li>在下拉菜单选择「添加自定义连接器」，不是「上传插件」或「创建插件」。</li>
+  <li>第一步弹窗中间填「服务器 URL」，用经过审核的测试服务。右下「继续」会进入后续步骤；后续身份验证与保存未实测。首次测试只发现并调用合成只读工具。</li>
+ </ol>
+
+ <h3>Claude Desktop：本机 MCP 与 Web 连接器不同</h3>
+ <p class="status">2026-12-14 · 在隔离的英文 Claude Desktop 实际核对；请对照你当前版本中的菜单。只查看设置，没有打开现有配置文件、改开关、重启服务、安装扩展或进行真实库调用。</p>
+ <ol>
+  <li>在桌面版左下角打开个人菜单，选择靠上方的 <strong>Settings</strong>。设置弹窗内，选左侧底部的 <strong>Desktop app</strong>，不要选旁边的 <strong>Code</strong> 或 <strong>Connectors</strong> 来配置本机扩展。</li>
+  <li>滚动 <strong>Desktop app</strong> 右侧内容，找到下方的 <strong>Extensions</strong>。点这一行右侧的 <strong>Manage</strong>，不是 <strong>Allowed sites</strong> 或 <strong>Storage</strong> 的同名按钮。</li>
+  <li>进入 <strong>Extensions</strong> 后分两条路：
+   <ul>
+    <li><strong>手动配置本机 MCP：</strong>往下看 <strong>Local MCP servers</strong>，左侧有 <strong>Edit config</strong>。它是配置入口，不代表云端连接。只在独立演练桌面实例中备份配置、把示例条目合并进 <code>mcpServers</code>，不要覆盖其他条目。示例中的 Node 和脚本路径都要指向<strong>同一个沙盒内</strong>已核验的文件；不要直接填宿主路径，也不要把密钥写进示例。Windows 路径若用反斜杠，要按 JSON 规则转义。</li>
+    <li><strong>已有可信扩展包：</strong>在同一页中部点 <strong>Advanced settings</strong>，在高级设置底部的开发者区域选择 <strong>Install extension</strong>，再选择你核验过的 <code>.mcpb</code>。当前源码附的是只读合成脚本，不附安装包。不要为了演练修改 <strong>Use built-in Node.js for MCP</strong> 等开关。</li>
+   </ul>
+  </li>
+  <li>仅在演练实例里应用更改后，完整退出并重新打开该实例，再回 <strong>Local MCP servers</strong> 检查是否出现自己的 <code>wouldbag-demo</code> 条目。先核对工具清单只有预期的只读工具，再试回执 <code>WOULDBAG_DEMO_OK</code>。这一步的桌面调用未实测；第 06 节的 Claude Code 验收与这里分开。</li>
+ </ol>
+ <p>以下 JSON 仅作为独立测试的格式示例，不能直接粘贴覆盖现有文件：</p>
+ <pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;wouldbag-demo&quot;: {
+      &quot;command&quot;: &quot;&lt;沙盒内 Node 可执行文件的绝对路径&gt;&quot;,
+      &quot;args&quot;: [
+        &quot;&lt;沙盒内 demo-mcp.mjs 的绝对路径&gt;&quot;
+      ]
+    }
+  }
+}</code></pre>
+
+ <p>配置和重启细节可查 <a href="https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop" target="_blank" rel="noopener noreferrer">Anthropic 桌面本机 MCP 指南</a>及 <a href="https://py.sdk.modelcontextprotocol.io/get-started/real-host/" target="_blank" rel="noopener noreferrer">MCP SDK 的桌面接入示例</a>。不要把 Claude Code 的配置和 Claude Desktop 的配置当成同一份；也不要把本机扩展误当作 <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp" target="_blank" rel="noopener noreferrer">云端远程连接器</a>。远程连接器即使显示在桌面版里，连接也从服务商云端发出。</p>
+</section>
+
+<section id="gemini">
+ <span class="kicker">08 · Gemini</span>
+ <h2>Gemini CLI：本机 stdio 已实测</h2>
+ <p>版本 0.73.0。在空的合成目录和临时配置中核对。先确认自己信任该目录和脚本，命令不会替你扩大生产区的信任。</p>
+ <ol>
+  <li><pre><code>gemini --version</code></pre>确认运行的是 Gemini CLI。</li>
+  <li><pre><code>gemini mcp add -t stdio -s project wouldbag-demo node ./demo-mcp.mjs</code></pre>确认输出新增了项目级的 <code>wouldbag-demo</code>。若客户端明确提示当前目录不受信，不要在陌生项目里绕过它；回到你专用的空合成目录，再按客户端提示给该目录授权。</li>
+  <li><pre><code>gemini mcp list</code></pre>核对名为 <code>wouldbag-demo</code> 的条目和 stdio。继续在已验证账户的会话里请求一条合成只读回执，不允许其他工具。</li>
+ </ol>
+
+ <h3>Gemini 网页：关联应用</h3>
+ <p class="status">2026-12-14 · Windows Edge，已登录简体中文网页版。实拍到「连接到 MCP 服务器」空白表单。未填地址、未关联应用。Antigravity 不是同一入口，本次没有验收。</p>
+ <ol>
+  <li>在 <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini 网页</a>左栏点「自定义」，再在页面顶部选「关联应用」。不在左下的「设置」菜单里添加。</li>
+  <li>在「关联应用」页标题行右侧点「＋ 自定义」。读屏或自动化界面可能将同一按钮显示成「创建自定义应用」，界面上可见文字是「自定义」。</li>
+  <li>弹层中填「MCP 服务器网址」，要求以 <code>https://</code> 开头。下面有「其他设置」和发送数据的提示；无合成测试地址时停在这里。确认可信后才点右下「下一步」。地址为空时该按钮不可用。</li>
+ </ol>
+
+ <p>Web 的可用性依账户、区域和功能开放情况而异，按 <a href="https://support.google.com/gemini/answer/17209137?hl=en" target="_blank" rel="noopener noreferrer">Gemini 网页自定义应用</a>核对；CLI 按 <a href="https://geminicli.com/docs/tools/mcp-server/" target="_blank" rel="noopener noreferrer">Gemini CLI MCP 文档</a>。两者的配置不共享。</p>
+</section>
+
+<section id="dsh">
+ <span class="kicker">09 · DeepSeek Harness</span>
+ <h2>DSH 指 <code>dsh</code>（DeepSeek Harness）</h2>
+ <p>不是桌面清醒。依据 WouldBag 中的 <code>DSH_HOME</code>、<code>headless</code> 运行配置和 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/reference/README.md" target="_blank" rel="noopener noreferrer">DeepSeek 官方 CLI 参考</a>确认。下方只描述独立本机 Web profile；不会改你的 DSH Desktop 数据。</p>
+ <p>实测版本 0.2.2-rc.5。使用独立的本机 Web profile，而不是把这个配置应用到正在使用的 Desktop。</p>
+   <ol><li>把已安装程序目录中的 <code>app/tools/demo-mcp.mjs</code> 和 <code>app/tools/demo-mcp-dsh.patch.yml</code> 复制到新建的合成目录，打开 PowerShell，切到该目录。下面的两个命令只在本窗口生效。确保这个 DSH 测试目录是新建的，不要选你正在使用的配置。</li>
+   <li><pre><code>$env:DSH_HOME = Join-Path (Get-Location) "dsh-demo-home"
+dsh web --patch ./demo-mcp-dsh.patch.yml --host 127.0.0.1 --port 0 --no-open</code></pre>
+   在浏览器打开终端打印的本机页面；启动地址可能带一次性登录参数，只自己在本机使用，不抄进分享图和手册。看到预览说明时，阅读之后再选择是否继续。</li>
+   <li>这个接法由独立的 YAML 配置注册本机 stdio，不是点左栏上部的 <strong>More</strong> 安装插件。当前版本打开这个菜单可见 <strong>Browse other plugins</strong> 与 <strong>Create your plugin</strong>，不是这条已验证的连接路径。</li>
+   <li>本次确认 DSH 实际发送了 <code>initialize</code> 和 <code>tools/list</code>。无需模型账户就能核验连接发现。对话中调用仍需有效模型与相应权限；未用真实模型或数据库验证。</li></ol>
+ <p>在 DSH 中，MCP 网关是一个运行工具的客户端组件。普通插件是安装到某个 profile 的代码，不等于 MCP 服务器。按 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/mcp.md" target="_blank" rel="noopener noreferrer">官方 MCP 子系统</a>和 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-manager/README.md" target="_blank" rel="noopener noreferrer">官方 MCP Manager</a>核对版本、传输和凭据引用；不安装来历未知的管理插件，不把带认证参数的本机入口发给别人。</p>
+</section>
+
+<section id="check">
+ <span class="kicker">10 · 验收</span>
+ <h2>首次验证、断开与排错</h2>
+ <ol>
+  <li>确认连接的是测试工作区，工具列表只有预期项。演练工具是 <code>wouldbag_demo_read</code>，空参数调用的预期结果为 <code>WOULDBAG_DEMO_OK</code>；允许名称前有客户端自己的前缀。</li>
+  <li>只有列表出现不等于授权已完全生效。查连接状态，再试只读回执；真实库需要单独确认项目范围、身份校验及写入审批。</li>
+  <li>列表为空：先核对入口是 CLI、桌面还是云端，传输是 stdio 还是远程 HTTPS，再看客户端是否提示未授权、未登录或当前目录不受信。不要通过开放真实服务端口解决。</li>
+  <li>撤销：先在客户端删除测试连接；若是正式库，另在 WouldBag 权限中心撤销对应授权。管理方式的单模型降级应让旧预览无法再执行。</li>
+ </ol>
+ <p>安装和首次设置图来自这个安装版的隔离界面验收。旧工作区图、Claude Code、Gemini CLI 和 DSH 图是 2026-12-14 在独立环境或真实命令输出的归档，不代表这些外部客户端会随 EXE 安装或已经重新接通。三家网页版使用已有登录状态，只打开空白表单并裁剪必要区域。Claude Desktop 使用已打开的隔离实例，只拍了相关菜单和按钮。本手册不携带第三方界面的历史图片，不保存账号、真实项目、已有服务器配置或令牌。远程启用和调用并不因看到入口而通过验收。</p>
+</section>
+<section id="remove">
+ <span class="kicker">11 · 只卸载试用版</span>
+ <h2>卸载时会保留哪些数据</h2>
+ <ol>
+  <li>先退出 <strong>WouldBag 本机试用版</strong>和它打开的手册窗口。打开 Windows「设置」→「应用」→「已安装的应用」，搜索完整名称 <strong>WouldBag 本机试用版</strong>，选择对应应用的「卸载」。Windows 外壳上的菜单名称可能因系统版本不同；本次实测的是同一卸载程序和其注册入口，没有对真实已安装应用列表进行截图。</li>
+  <li>另一种入口是从试用版的程序目录 <code>%LOCALAPPDATA%\Programs\WouldBag-Local-Review</code> 运行 <code>WouldBagReview-Uninstall.exe</code>。不要在现用 WouldBag 程序目录做这些操作。</li>
+  <li>出现「卸载 WouldBag 本机试用版？」后，核对显示的保留数据位置，再按底部的「卸载」，不确定可按旁边的「取消」。出现「试用版已卸载」后点「完成」。</li>
+  <li>卸载会移除试用版程序、开始菜单入口和该项卸载登记；<code>%LOCALAPPDATA%\WouldBag-Local-Review-Data</code> 内的试用库仍保留，不会删除。正式 WouldBag 或 NAS 不受影响。需要保留试用资料时先按工作台备份方式保存，不要误删数据目录。</li>
+ </ol>
+ <figure><img src="./manual-images/win-uninstall.png" loading="lazy" alt="卸载实拍：窗口先提示试用数据仍保留；底部「卸载」与「取消」分开。"><figcaption>卸载实拍：窗口先提示试用数据仍保留；底部「卸载」与「取消」分开。</figcaption></figure><figure><img src="./manual-images/win-uninstall-done.png" loading="lazy" alt="完成实拍：试用版程序和入口已移除，试用数据仍保留。"><figcaption>完成实拍：试用版程序和入口已移除，试用数据仍保留。</figcaption></figure>
+</section>
+
+<section id="developer">
+ <span class="kicker">只适用于源码开发</span>
+ <h2>开发者附录：使用 npm 启动源码</h2>
+ <p>安装的用户完全不需要这一节。只有在你拥有源码、已按仓库说明准备开发依赖、明确选择独立的合成库时，才在源码目录运行其 <code>npm start</code>。使用终端显示的 <code>127.0.0.1</code> 地址访问。这个模式不是 EXE 验证，不开启公网或连接正式库。</p>
+</section>
+</main>
+</div>
+</body>
+</html>

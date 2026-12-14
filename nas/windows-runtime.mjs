@@ -58,7 +58,7 @@ async function start(){
     atomicJSON(marker,{format:'wouldbag-local-library',version:1});
   }
   app=createApp({...layout,runtimeForm:'native-local',host:'127.0.0.1',port:0,mcpImportBootstrap:bootstrap,defaultFullAccessOnFresh:false,allowedHosts:['127.0.0.1'],allowedOrigins:['http://tauri.localhost','https://tauri.localhost','tauri://localhost']});
-  if(!app.lib.initialized())app.lib.initialize('Windows local library',randomBytes(32).toString('base64url'));
+  if(!app.lib.initialized())app.lib.initialize('Windows local library',randomBytes(32).toString('base64url'),()=>app.workbench.markNativeSetup());
   const user=app.lib.db.prepare('SELECT id FROM users LIMIT 1').get();
   session=app.lib.newSession({id:user.id,role:'owner'},{role:'owner',name:'Windows local runtime'});actor=app.lib.authenticate(session.token);
   managed=new ManagedStorage(app.lib,root,{authorize:app.lib.authenticate.bind(app.lib,session.token)});

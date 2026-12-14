@@ -2,20 +2,20 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>电脑接入 · WouldBag</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="design-system.css"><link rel="stylesheet" href="connections.css"><script type="module" src="connections.mjs"></script></head>
 <body><main class="connections-page">
-  <a href="/">返回知识库</a>
+  <a href="/" id="connections-back">← 返回知识库</a>
   <h1>电脑工作进程与项目交接</h1>
-  <p>授权文件交给本机程序使用。有效期 7 天，可随时在“连接与设备 → 查看和撤销设备”中撤销。</p>
+  <p>授权文件内含访问凭证，请勿公开或放入项目。预览时不要创建真实授权。有效期 7 天，可随时在“连接与设备 → 查看和撤销设备”中撤销。</p>
   <p id="identity" role="status">正在核对账户…</p>
   <section><h2>OpenCode Go 工作进程</h2>
     <p>工作进程领取你主动提交的外部模型任务，提交带来源的候选结果。私密资料仍须在每次提问时选择允许外发，受限资料不能外发。API 密钥保存在电脑端。</p>
     <form id="worker-form">
       <label class="field">授权范围<select id="worker-mode"><option value="single">仅选定的一个任务</option><option value="cloud-queue">日常外部模型问答队列</option></select></label>
       <label class="field">本次处理任务<select id="job" required><option value="">请选择任务</option></select></label>
-      <label class="field">模型<input id="model" value="deepseek-v4.1-flash" required></label>
-      <label class="field">单次最多输出 tokens<input id="max-output" type="number" min="1" max="8000" value="4000" required></label>
+      <label class="field">已配置模型<input id="model" readonly></label>
+      <label class="field">已配置单次输出上限（tokens）<input id="max-output" readonly></label>
       <p>日常授权只允许外部模型任务，不能领取本地模型任务、浏览整库或修改正式知识。电脑工作进程遇到不确定的调用结果会停止，等待核对。授权 7 天后需续期。</p>
-      <p>本库不额外限制每日使用额度，服务商的订阅额度仍然生效。此步骤不修改 OpenCode 账户的充值或超额余额设置，也不会自动生成任务。</p>
-      <button id="worker-submit" class="primary" disabled>启用模型任务并生成本次授权文件</button>
+      <p>此处不会自动启用外部模型或更改预算。请在「设置与系统 → AI、模型与授权 → 配置规则与预算」中检查现有设置。预留预算不等同于服务商的实际账单。</p>
+      <button id="worker-submit" class="primary" disabled>生成本次授权文件</button>
     </form><div id="worker-result" role="status"></div>
   </section>
   <section><h2>受限 Agent 项目交接</h2>

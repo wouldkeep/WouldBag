@@ -66,7 +66,7 @@ export function installOfficeEditor({h,button,dialog,closeDialog,notice,invoke,r
         if(same(context,getContext()))await openRecord(saved.record.id);
       } finally { preserve.disabled=false; }
     },'primary');
-    dialog('外部修改待处理',h('p',{},'资料库已有新版本。可以保留当前资料，将外部修改另存为新资料。'),
+    (dialog.protected ?? dialog)('外部修改待处理',h('p',{},'资料库已有新版本。可以保留当前资料，将外部修改另存为新资料。'),
       h('p',{class:'muted'},state.path),preserve,button('稍后处理',closeDialog,'secondary'));
   }
 

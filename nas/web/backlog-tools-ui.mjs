@@ -209,7 +209,7 @@ export function createBacklogTools({
       title: (current.has(node.id) ? '恢复字段 · ' : '找回已删除 · ') + itemPath(prior, node.id),
     }))));
     const removed = diff.removed.map(({ id }) => h('li', {}, itemPath(prior, id)));
-    dialog(undo ? '撤销上次脉络变更' : '恢复修订 ' + revision,
+    (dialog.protected ?? dialog)(undo ? '撤销上次脉络变更' : '恢复修订 ' + revision,
       text('从修订 ' + revision + ' 到当前版本，新增 ' + diff.added.length + ' 项、移除 ' + diff.removed.length + ' 项、修改 ' + diff.edited.length + ' 项。'),
       removed.length ? h('details', { open: '' }, h('summary', {}, '被移除的工作项'), h('ul', {}, removed)) : null,
       restorable.length ? field('单独恢复工作项', select) : null,

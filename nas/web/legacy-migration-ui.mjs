@@ -30,8 +30,9 @@ export function openLegacyMigration({h,button,dialog,invoke,onDone}){
   }catch(e){if(!closed)status.textContent='本次结果未确认或被拒绝：'+(e.message||String(e))+'。请重新选择同一源包预览核对，不要假定已成功。';preview=null;}
   finally{busy=false;enable();}
  },'primary');
- const cancel=button('取消并关闭',()=>{document.querySelector('#dialog').close();});
+ const cancel=button('取消并关闭',()=>{if(!busy)dialog.dismiss ? dialog.dismiss() : document.querySelector('#dialog').close();});
  dialog('导入旧版完整备份 · 本地候选',status,file,read,details,apply,cancel);
+ dialog.guard?.({busy:()=>busy,protected:true});
  const panel=document.querySelector('#dialog');
  const close=()=>{if(closed)return;closed=true;epoch++;if(preview&&!busy)rpc('legacy.cancel',{id:preview.id}).catch(()=>{});panel.removeEventListener('close',close);panel.removeEventListener('wouldbag-dialog-change',close);};
  panel.addEventListener('close',close);panel.addEventListener('wouldbag-dialog-change',close);enable();

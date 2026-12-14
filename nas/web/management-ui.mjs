@@ -117,7 +117,7 @@ export function installManagement({h,button,dialog,field,selectField,request,dow
   }
   function confirmTrash(records){
     const restore=records.every(r=>r.deletedAt),projectCount=records.filter(r=>r.kind==='project').length;
-    dialog(restore?'恢复内容':'移入回收站',h('p',{},`已选 ${records.length} 项。`),h('p',{class:'muted'},restore?'恢复所选内容，不改变项目关联。':projectCount?`包含 ${projectCount} 个项目：仅将所选项目移入回收站，项目中的资料与下级项目继续保留，现有多项目关联不移除。所选资料若也在列表中，将单独移入回收站。原件与历史版本保留，可恢复。`:'所选内容移入回收站，原件与历史版本保留，可恢复。'),button(restore?'确认恢复':'确认移入回收站',()=>applyManagement(records,restore?'restore':'trash'),'primary'));
+    (dialog.protected ?? dialog)(restore?'恢复内容':'移入回收站',h('p',{},`已选 ${records.length} 项。`),h('p',{class:'muted'},restore?'恢复所选内容，不改变项目关联。':projectCount?`包含 ${projectCount} 个项目：仅将所选项目移入回收站，项目中的资料与下级项目继续保留，现有多项目关联不移除。所选资料若也在列表中，将单独移入回收站。原件与历史版本保留，可恢复。`:'所选内容移入回收站，原件与历史版本保留，可恢复。'),button(restore?'确认恢复':'确认移入回收站',()=>applyManagement(records,restore?'restore':'trash'),'primary'));
   }
   function editAction(records,action){
     if (action === 'tags') return manageTags(records);

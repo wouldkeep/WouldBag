@@ -1,3 +1,4 @@
+import { watchBackdrop } from './dialog-navigation.mjs';
 import { assistantMode, assistantRouteDescription, chatModes, externalMode } from './assistant-request.mjs';
 import { copyMarkdownText } from './markdown-copy.mjs';
 import { renderMarkdown } from './markdown-preview.mjs';
@@ -30,7 +31,7 @@ const STATE_LABELS = {
  */
 export function installAssistant({
   h, button, answer, jobs, scope, getSources, openRecord, openSettings, native, fullscreenWindow,
-  onOpenPalette, onOpenReviews,
+  onOpenPalette, onOpenReviews, openWorkspaceTools,
 }) {
   let view = 'ball', edge = 'right', dockY = null, position = null, drag = null, suppressBallClick = false;
   let library, sources = [], turns = [], mode, busy = false, pollTimer, pollCount = 0;
@@ -83,7 +84,8 @@ export function installAssistant({
   const headerStatePill = h('span', { class: 'assistant-state-pill', 'data-ai-state': 'idle' }, '待命');
   const headerBrand = h('div', { class: 'assistant-header-brand' }, miniAvatarSlot, title, headerStatePill);
   const controls = h('div', { class: 'assistant-controls' });
-  const header = h('header', { class: 'assistant-header' }, headerBrand, controls);
+  const back = button('← 返回', () => switchView(view === 'full' ? 'panel' : 'ball'), 'quiet history-back');
+  const header = h('header', { class: 'assistant-header' }, back, headerBrand, controls);
   const context = h('div', { class: 'assistant-context' });
   const starters = h('div', { class: 'assistant-starters', 'aria-label': '上下文快捷问题' });
   const transcript = h('div', { class: 'assistant-transcript', role: 'log', 'aria-label': '对话记录', tabindex: 0 });
@@ -96,7 +98,11 @@ export function installAssistant({
   const send = h('button', { type: 'submit', class: 'primary' }, '发送');
   const actions = h('div', { class: 'assistant-actions' }, privacy, send);
   const panel = h('aside', { class: 'assistant-panel', 'aria-labelledby': 'assistant-title' }, header, context, starters, transcript, status, compose);
-  const overlay = h('div', { class: 'assistant-overlay' }, dock, panel);
+  const shield = h('div', { class: 'assistant-shield', 'aria-hidden': 'true' });
+  const overlay = h('div', { class: 'assistant-overlay' }, dock, shield, panel);
+  const resetGesture = watchBackdrop(shield, () => {
+    if (view === 'panel' && !drag) switchView('ball').catch(showError);
+  }, panel);
 
   function iconControl(symbol, label, action) {
     const node = button(symbol, action, 'quiet assistant-icon');
@@ -108,7 +114,9 @@ export function installAssistant({
   const expand = iconControl('⛶', '全屏 AI 对话', () => switchView(view === 'full' ? 'panel' : 'full'));
   const settings = iconControl('⚙', 'AI 设置', openSettings);
   controls.append(settings, shrink, expand);
-  compose.append(queryLabel, query, actions);
+  const workspaceTools=button('管理工作区',openWorkspaceTools,'secondary assistant-workspace-tools');
+  workspaceTools.hidden=true;
+  compose.append(workspaceTools,queryLabel, query, actions);
   document.body.append(overlay);
 
   // Mount decoupled pluggable Avatar Hosts (dock trigger + panel header)
@@ -280,6 +288,7 @@ export function installAssistant({
   const clamp = (value, lower, upper) => Math.max(lower, Math.min(value, Math.max(lower, upper)));
   function renderPosition() {
     panel.hidden = view === 'ball';
+    shield.hidden = view !== 'panel';
     dock.hidden = view !== 'ball';
     panel.classList.toggle('assistant-full', view === 'full');
     expand.title = view === 'full' ? '还原 AI 对话' : '全屏 AI 对话';
@@ -316,6 +325,7 @@ export function installAssistant({
     try {
       if (view === 'full' && native) await fullscreenWindow(fullscreenBefore);
       if (next === 'full' && native) fullscreenBefore = await fullscreenWindow(true);
+      resetGesture();
       view = next;
       if (view !== 'ball') {
         isHovered = false;
@@ -373,12 +383,15 @@ export function installAssistant({
     element.addEventListener('pointerup', endDrag);
     element.addEventListener('pointercancel', event => endDrag(event, true));
   }
-  panel.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+  function returnFromPanel(event) {
+    if (view === 'ball' || event.defaultPrevented || event.isComposing ||
+        document.querySelector('dialog[open]') || drag) return;
+    if (event.key !== 'Escape' && !(event.altKey && event.key === 'ArrowLeft')) return;
     event.preventDefault();
     event.stopPropagation();
-    switchView(view === 'full' ? 'panel' : 'ball').catch(showError);
-  });
+    if (!event.repeat) switchView(view === 'full' ? 'panel' : 'ball').catch(showError);
+  }
+  document.addEventListener('keydown', returnFromPanel, true);
   ball.addEventListener('click', () => { if (!suppressBallClick) open().catch(showError); });
   const onResize = () => renderPosition();
   const onScopeChanged = () => { reset([]); render(); };
@@ -588,6 +601,7 @@ export function installAssistant({
   renderPosition();
 
   return {
+    toggleWorkspaceTools:visible=>{workspaceTools.hidden=!visible;},
     open,
     syncAppContext,
     getState: () => currentState,
@@ -605,6 +619,7 @@ export function installAssistant({
       window.removeEventListener('wouldbag-chat-scope-changed', onScopeChanged);
       dockAvatarHost.destroy();
       headerAvatarHost.destroy();
+      document.removeEventListener('keydown', returnFromPanel, true);
       overlay.remove();
     },
   };

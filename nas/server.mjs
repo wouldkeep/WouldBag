@@ -33,6 +33,7 @@ import {readDisplaySource} from './classification-display-source.mjs';
 import { NasProjectFiles } from './nas-project-files.mjs';
 import { NasBridge } from './nas-bridge.mjs';
 import { createHostRuntime } from './host-access-runtime.mjs';
+import { WorkbenchTools } from './workbench-tools.mjs';
 import { BUILD_VERSION } from './web/build-info.mjs';
 import { documentFileNames, ensureMarkdownLinks, resolveDocumentFileName, resolveMarkdownLink } from './markdown-links.mjs';
 import { officeCheckout, officeRevision } from './office-revision.mjs';
@@ -69,9 +70,13 @@ export function createApp(config) {
   const nasProjectFiles = config.nasProjects === true && config.secureCookies && config.host === '127.0.0.1'
     ? new NasProjectFiles(lib) : null;
   const nasBridge = nasProjectFiles && config.nasBridge ? new NasBridge(lib, nasProjectFiles, config.nasBridge) : null;
-  const backlog = desktop || nasProjectFiles ? new ProjectBacklog(lib, nasBridge, projectSeed) : null;
+  const localWorkbench = config.host === '127.0.0.1' && (desktop || config.localPreview === true);
+  const backlog = localWorkbench || nasProjectFiles ? new ProjectBacklog(lib, nasBridge, projectSeed) : null;
   const validations = desktop ? new IdeaValidation(lib, ideas, backlog) : null;
   const collabHub = new CollaborationHub(lib, { bootstrap: config.mcpImportBootstrap });
+  const workbench = localWorkbench ? new WorkbenchTools(lib,backlog,{
+    gateway:collabHub.modelGateway,permissions:collabHub.permissionCenter,
+  }) : null;
   const crateExports = desktop && config.mcpImportBootstrap
     ? new ROCrateExports(lib, collabHub.secureStorage, config.mcpImportBootstrap) : null;
   if (config.hostAccessConfig && process.platform === 'linux') {
@@ -89,7 +94,7 @@ export function createApp(config) {
     collabHub.mcpImport = mcpImport;
     collabHub.geminiGateway = createGeminiTools(lib, collabHub, { mcp: mcpImport });
   }
-  const features = [IDEA_FEATURE, 'document-file-names-v1', 'office-edit-v1', 'paper-notes-v1', 'ai-collaboration-hub-v1', ...(technology ? ['technical-evaluations-v1','idea-validation-v1','research-cards-v1'] : []), ...(backlog ? ['project-backlog-v1'] : []), ...(nasProjectFiles ? ['nas-project-files-v1'] : []), ...(nasBridge ? ['nas-library-bridge-v1'] : [])];
+  const features = [IDEA_FEATURE, 'document-file-names-v1', 'office-edit-v1', 'paper-notes-v1', 'ai-collaboration-hub-v1', ...(technology ? ['technical-evaluations-v1','idea-validation-v1','research-cards-v1'] : []), ...(backlog ? ['project-backlog-v1'] : []), ...(workbench ? ['local-workbench-tools-v1'] : []), ...(nasProjectFiles ? ['nas-project-files-v1'] : []), ...(nasBridge ? ['nas-library-bridge-v1'] : [])];
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost'), path = url.pathname, method = req.method;
@@ -115,7 +120,9 @@ export function createApp(config) {
         const b = await body(req);
         const loopback = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
         must(config.setupToken ? equal(b.setupToken, config.setupToken) : config.host === '127.0.0.1' && loopback, 'SETUP_NOT_LOCAL', '首次设置需要本机访问或管理员配置的一次性设置码', 403);
-        return send(res, 201, lib.initialize(b.name, b.password));
+        if (b.trustMode !== undefined) must(workbench && loopback, 'WORKBENCH_LOCAL_REQUIRED', '信任设置只能在本机初始化时修改。', 403);
+        return send(res, 201, lib.initialize(b.name, b.password,
+          b.trustMode === undefined ? undefined : () => workbench.chooseInitial(b.trustMode,b.trustConfirmed,{local:loopback})));
       }
       if (path === '/api/v1/login' && method === 'POST') {
         const ip = req.socket.remoteAddress, a = attempts.get(ip) || { count: 0, at: Date.now() };
@@ -192,8 +199,21 @@ export function createApp(config) {
           owner(actor);
           return send(res, 200, officeRevision(lib, actor, officeEdit[1], await body(req, 18 * 1024 * 1024)));
         }
-        const bodyLimit = path.startsWith('/api/v1/classification/') ? 131072 : backlogPath ? 384 * 1024 : 4 * 1024 * 1024;
+        const bodyLimit = path.startsWith('/api/v1/workbench-tools') ? 32 * 1024 : path.startsWith('/api/v1/classification/') ? 131072 : backlogPath ? 384 * 1024 : 4 * 1024 * 1024;
         const b = ['POST', 'PATCH', 'DELETE'].includes(method) && !path.startsWith('/api/v1/assets') ? await body(req, bodyLimit) : null;
+        if (path === '/api/v1/workbench-tools' || path.startsWith('/api/v1/workbench-tools/')) {
+          must(workbench && req.socket.remoteAddress === '127.0.0.1', 'NOT_FOUND', '该工作区工具仅在本机提供。', 404);
+          owner(actor);
+          const action=path.slice('/api/v1/workbench-tools'.length);
+          if (method==='GET' && !action) return send(res,200,workbench.state(actor,url.searchParams.get('projectId')));
+          if (method==='GET' && action==='/audit') return send(res,200,{items:workbench.log(actor)});
+          if (method==='POST' && action==='/trust') return send(res,200,workbench.change(actor,b));
+          if (method==='POST' && action==='/prepare') return send(res,200,workbench.propose(actor,b?.projectId ?? null,b?.modelId,b?.tool));
+          if (method==='POST' && action==='/interpret') return send(res,200,await workbench.interpret(actor,b ?? {},()=>lib.authenticate(token)));
+          if (method==='POST' && action==='/confirm') return send(res,200,workbench.finish(actor,b?.planId,b?.confirmed));
+          if (method==='POST' && action==='/cancel') return send(res,200,workbench.discard(actor,b?.planId));
+          throw new Fault('NOT_FOUND', '找不到该工作区工具。', 404);
+        }
         if (path.startsWith('/api/v1/hub/')) {
           return await collabHub.handleHttp({ actor, method, path, body: b, query: url.searchParams, send: (status, data) => send(res, status, data) });
         }
@@ -401,7 +421,7 @@ export function createApp(config) {
       else file = contained(join(root, 'nas', 'web'), path === '/' ? 'index.html' : decodeURIComponent(path.slice(1)));
       must(existsSync(file) && statSync(file).isFile(), 'NOT_FOUND', '页面不存在', 404);
       const bytes = readFileSync(file);
-      res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Content-Length': bytes.length, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; connect-src 'self' https: http://127.0.0.1:*; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" });
+      res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Content-Length': bytes.length, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; connect-src 'self'" + (config.localPreview ? "; form-action 'self'" : " https: http://127.0.0.1:*") + "; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" });
       res.end(method === 'HEAD' ? undefined : bytes);
     } catch (e) {
       const hubRequest = /^\/api\/v1\/(?:hub\/|mcp-import\/hub(?:\?|$))/.test(req.url || '');
@@ -416,7 +436,7 @@ export function createApp(config) {
     }
   });
   server.requestTimeout = 120000;
-  return { server, lib, backup, mcpImport, nasBridge, collabHub,
+  return { server, lib, backup, mcpImport, nasBridge, collabHub, workbench,
     start: () => new Promise((ok, fail) => { server.once('error', fail); server.listen(config.port ?? 48731, config.host || '127.0.0.1', () => { if (config.nasBridge?.background !== false) nasBridge?.start(); ok(server.address()); }); }),
     stop: async () => { mcpImport?.disconnect(); await nasBridge?.stop(); await collabHub.hostAccess?.close(); await crateExports?.close();
       return new Promise(ok => server.close(() => { lib.close(); ok(); })); } };

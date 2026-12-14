@@ -187,7 +187,7 @@ export function installIdeas({onVisit,h,button,field,selectField,dialog,notice,r
          targetId: main.id, targetRevision: main.revision, sourceId: record.id, sourceRevision: record.revision, undo: true };
        const compared = await request('/technical-evaluations/merge-preview', { method: 'POST', data: body });
        if (scope() !== at || ticket !== generation) return;
-       dialog('撤销技术记录合并', h('p', {}, '独立显示“' + record.title + '”，并恢复主记录合并前的技术评估。'),
+       (dialog.protected ?? dialog)('撤销技术记录合并', h('p', {}, '独立显示“' + record.title + '”，并恢复主记录合并前的技术评估。'),
          button('确认撤销', () => action('/technical-evaluations/merge', { ...body, previewDigest: compared.previewDigest }, record.id), 'primary'));
      }) : null) : null;
    const validations = !historical && !record.deletedAt && canValidate() ? validationLinks({
@@ -202,7 +202,7 @@ export function installIdeas({onVisit,h,button,field,selectField,dialog,notice,r
   const at=scope();try{await journal().send(path,method,data);if(at!==scope())return;notice('操作已保存');document.querySelector('#dialog').close();await detail(id);}catch(e){if(at!==scope())return;notice(e.message,true);await detail(id);dialog('操作未完成',h('p',{role:'alert'},e.status===409?'内容已变化。请返回最新灵感，核对后重新操作。':e.message),pendingPanel(),button('返回灵感',()=>document.querySelector('#dialog').close()));}
  }
  const mutate=(record,patch)=>action('/ideas/'+record.id,{baseRevision:record.revision,patch},record.id,'PATCH');
- function trashRecord(record){dialog('移到灵感回收站',h('p',{},'将“'+record.title+'”软删除。原文与历史保留，可以恢复。'),button('确认移到回收站',()=>action('/ideas/'+record.id+'/trash',{baseRevision:record.revision},record.id),'primary'));}
+ function trashRecord(record){(dialog.protected ?? dialog)('移到灵感回收站',h('p',{},'将“'+record.title+'”软删除。原文与历史保留，可以恢复。'),button('确认移到回收站',()=>action('/ideas/'+record.id+'/trash',{baseRevision:record.revision},record.id),'primary'));}
  async function history(record){const versions=await request('/ideas/'+record.id+'/versions');dialog('灵感历史修订',...versions.map(v=>button('修订 '+v.revision,()=>{document.querySelector('#dialog').close();return detail(record.id,v.revision);})));}
  async function capture(record=null){
   await flushEditor();const at=scope(),id=record?.id||'new',key=draftKey(id);let saved=null;try{saved=JSON.parse(localStorage.getItem(key)||'null');}catch{}
@@ -214,7 +214,7 @@ export function installIdeas({onVisit,h,button,field,selectField,dialog,notice,r
   function persist(){draftDirty=true;try{localStorage.setItem(key,JSON.stringify({value:payload(),baseRevision}));draftDirty=false;}catch{output.textContent='本机草稿写入失败，请先复制正文备份。';}}
   const details=h('details',{},h('summary',{},'标签、主题和探索状态'),tags.el,topicChoices,state.el,verification.el);
   const submit=h('button',{type:'submit',class:'primary'},'保存灵感'),form=h('form',{},title.el,source.el,
-    h('p',{class:'muted'},'可先保存标题和来源，之后补充正文。'),body.el,choices,details,output,pendingPanel(),submit,button('取消（保留草稿）',()=>{persist();document.querySelector('#dialog').close();}));
+    h('p',{class:'muted'},'可先保存标题和来源，之后补充正文。'),body.el,choices,details,output,pendingPanel(),submit,button('取消（保留草稿）',()=>{if(!submitting){persist();if(!draftDirty)document.querySelector('#dialog').close();}}));
   form.addEventListener('input',persist);form.addEventListener('change',persist);
   if(saved)output.textContent='已恢复本机未提交草稿'+(record&&baseRevision!==record.revision?'，它基于旧修订。请先核对最新正文。':'。');
   if(record?.deletedAt){submit.disabled=true;output.textContent='请先恢复回收站中的灵感，再编辑。';}
@@ -224,10 +224,12 @@ export function installIdeas({onVisit,h,button,field,selectField,dialog,notice,r
    if(splitLabels(tags.input.value).length>MAX_TAGS){failure(Error(`标签最多 ${MAX_TAGS} 个，请精简后保存。`),output);return;}
    if(projectLoadFailed&&projectIds.size){failure(Error('项目列表未完整读取，请稍后重开编辑。'),output);return;}
    if(record&&baseRevision!==record.revision){replaceNodes(output,h('span',{},'此草稿基于旧修订，请复制并核对最新版本。'),button('查看最新版本（保留草稿）',()=>{document.querySelector('#dialog').close();return detail(record.id);}),button('已核对，使用草稿作为新修订',()=>{localStorage.setItem(key,JSON.stringify({value:payload(),baseRevision:record.revision}));return capture(record);}));return;}
-   submitting=true;submit.disabled=true;
-   try{const result=await journal().send(record?'/ideas/'+record.id:'/ideas',record?'PATCH':'POST',record?{baseRevision,patch:payload()}:payload());if(at!==scope())return;localStorage.removeItem(key);draftDirty=false;document.querySelector('#dialog').close();notice('灵感已保存');await detail(result.record.id);}catch(e){failure(e,output);if(e.status===409&&record)output.append(button('读取最新版本，保留草稿',async()=>capture(await request('/ideas/'+record.id))));else if(e.status===409)output.append(h('p',{},'新建请求发生冲突，草稿已保留。请先在灵感列表核对是否已有记录；确认尚未保存后，可返回草稿再次保存。'),button('查看灵感列表（保留草稿）',()=>{document.querySelector('#dialog').close();return show();}));else if(journal().pending())output.append(button('核对原请求',async()=>{if(at!==scope())return;try{const pending=journal().pending();const result=await journal().retry();if(at!==scope())return;reconcileDraft(pending);draftDirty=false;document.querySelector('#dialog').close();notice('原请求已确认保存');await detail(result.record.id);}catch(error){failure(error,output);}}));}finally{submitting=false;submit.disabled=false;}
+   submitting=true;submit.disabled=true;dialog.guard?.({});
+   try{const result=await journal().send(record?'/ideas/'+record.id:'/ideas',record?'PATCH':'POST',record?{baseRevision,patch:payload()}:payload());if(at!==scope())return;localStorage.removeItem(key);draftDirty=false;document.querySelector('#dialog').close();notice('灵感已保存');await detail(result.record.id);}catch(e){failure(e,output);if(e.status===409&&record)output.append(button('读取最新版本，保留草稿',async()=>capture(await request('/ideas/'+record.id))));else if(e.status===409)output.append(h('p',{},'新建请求发生冲突，草稿已保留。请先在灵感列表核对是否已有记录；确认尚未保存后，可返回草稿再次保存。'),button('查看灵感列表（保留草稿）',()=>{document.querySelector('#dialog').close();return show();}));else if(journal().pending())output.append(button('核对原请求',async()=>{if(at!==scope())return;try{const pending=journal().pending();const result=await journal().retry();if(at!==scope())return;reconcileDraft(pending);draftDirty=false;document.querySelector('#dialog').close();notice('原请求已确认保存');await detail(result.record.id);}catch(error){failure(error,output);}}));}finally{submitting=false;submit.disabled=false;if(form.isConnected)dialog.guard?.({});}
   });
-  dialog(record?'编辑灵感':'记录灵感',form);(record?body:title).input.focus();
+  dialog(record?'编辑灵感':'记录灵感',form);
+  dialog.guard?.({busy:()=>submitting, draftSaved:()=>!draftDirty});
+  (record?body:title).input.focus();
   form.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!e.isComposing){e.preventDefault();form.requestSubmit();}});
   try{const taxonomy=await request('/ideas/topics');if(at===scope()&&topicChoices.isConnected)replaceNodes(topicChoices,h('p',{},taxonomy.topics.length?'主题（可多选）':'主题词表未配置，仍可保存无主题灵感。'),...taxonomy.topics.map(t=>{const input=h('input',{type:'checkbox'});input.checked=topicIds.has(t.id);input.onchange=()=>{input.checked?topicIds.add(t.id):topicIds.delete(t.id);persist();};return h('label',{class:'check'},input,t.label);}));}catch{topicChoices.textContent='主题词表读取失败，已有主题会保留。';}
   try{const data=await allEntries(request,'/entries?kind=project');if(at!==scope()||!choices.isConnected)return;replaceNodes(choices,h('p',{},'关联项目（可多选）'),...data.records.map(p=>{const input=h('input',{type:'checkbox'});input.checked=projectIds.has(p.id);input.onchange=()=>{input.checked?projectIds.add(p.id):projectIds.delete(p.id);persist();};return h('label',{class:'check'},input,p.title);}));}catch{projectLoadFailed=true;choices.textContent='可选项目读取失败。无项目灵感仍可保存。';}

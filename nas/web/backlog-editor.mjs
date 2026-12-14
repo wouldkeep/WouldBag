@@ -230,7 +230,7 @@ export function openBacklogEditor({
           confirm.disabled = back.disabled = false;
         }
       }, 'secondary backlog-delete-confirm');
-      dialog('删除' + label,
+      (dialog.protected ?? dialog)('删除' + label,
         h('p', {}, '从项目脉络删除「' + draft.title + '」？'),
         descendants ? h('p', {}, '将同时删除其下的 ' + descendants + ' 个工作项。') : null,
         draft.stageId ? h('p', {}, '关联的研究阶段和版本仍可在「阶段与研究版本」中查看。') : null,
