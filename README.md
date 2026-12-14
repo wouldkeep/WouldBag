@@ -32,6 +32,7 @@
 ## 源码与构建
 
 - 两版使用同一个已公开的 R3 软件基线，加上各自纳入源码树的 R4 打包转换。[Windows 构建](packaging/windows/README.md) · [Linux 构建与输入验证](packaging/linux/README.md)。一般的 `npm start` 是**基础源码的开发入口**，不自动应用 R4 安装包的隔离和界面转换，也不等于安装版。
+- [Windows GitHub Actions](https://github.com/wouldkeep/WouldBag/actions/workflows/windows-build.yml) 从审查过的固定公开标签产出未签名 EXE、SHA-256 和来源记录。CI 归档不是 Release，不能替代原发布包的校验清单。
 - 只做源码开发时，使用 Node.js 24（最低 24.13.0），在独立干净开发副本中先运行 `python tools/prepare.py`，再 `npm test` 和 `npm start`。若下载上游依赖遇到 HTTP 403，可从可信来源取得与 [资源锁](tools/assets.lock.json) 一致的六份归档，再用 `python tools/prepare.py --cache CACHE_DIR` 和 `python tools/prepare.py --check`。不要换不可信镜像、改哈希或放宽校验。
 - [MIT 许可证](LICENSE) · [第三方归属](THIRD_PARTY.md) · [安全反馈](SECURITY.md)。在 [Issues](https://github.com/wouldkeep/WouldBag/issues) 分享系统和版本、合成复现和预期现象，不要附真实库、私有路径、日志原件或密钥。
 

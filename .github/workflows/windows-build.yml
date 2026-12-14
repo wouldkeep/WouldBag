@@ -1,0 +1,62 @@
+name: Windows x64 build (unsigned)
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Reviewed public source to build
+        required: true
+        type: choice
+        options:
+          - v0.2.9-review.4
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-x64-reviewed
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'wouldkeep/WouldBag' && github.ref == 'refs/heads/main' && inputs.source == 'v0.2.9-review.4'
+    name: Build and verify unsigned EXE
+    runs-on: windows-2025
+    timeout-minutes: 25
+    env:
+      PYTHONNOUSERSITE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Check out workflow source
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: ci-control
+          persist-credentials: false
+      - name: Check out reviewed installer source commit
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          ref: 2a61abe391ccaa46249eb1c4eb76315eafe201a1
+          path: release-source
+          persist-credentials: false
+      - name: Set up pinned build Python (x64)
+        uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        with:
+          python-version: '3.13.17'
+          architecture: x64
+      - name: Check inputs, run source tests, and build
+        shell: pwsh
+        run: |
+          python "$env:GITHUB_WORKSPACE/ci-control/packaging/windows/ci_build.py" --source "$env:GITHUB_WORKSPACE/release-source" --scratch "$env:RUNNER_TEMP/wouldbag-build" --out "$env:RUNNER_TEMP/wouldbag-verified"
+          if ($LASTEXITCODE -ne 0) { throw "Reviewed build or verification failed" }
+      - name: Upload unsigned installer and verification files
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: WouldBag-Windows-x64-v0.2.9-review.4-unsigned
+          path: |
+            ${{ runner.temp }}/wouldbag-verified/WouldBag-Practice-Setup-x64.exe
+            ${{ runner.temp }}/wouldbag-verified/SHA256SUMS.txt
+            ${{ runner.temp }}/wouldbag-verified/BUILD-PROVENANCE.json
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0

@@ -28,3 +28,27 @@ python packaging/windows/build.py --cache CACHE_DIR --node-zip NODE_X64_ZIP --sd
 ### R4 公开预发布
 
 当前 Windows x64 安装包用本目录的脚本与 isolated_trial.py 应用 R4 本机试用界面和边界。源树包含完整的安装器及转换代码；Linux 另见同级 linux 目录的独立配方。公开 EXE 是经独立测试的未签名候选，不要以普通源码开发服务冒充安装版。不同 C# 编译环境的二进制字节可能不同，不作跨环境逐字节重建承诺。切勿改变签名或终端防护要求。
+
+## GitHub Actions：从固定公开标签重建 Windows EXE
+
+[查看 Windows x64 构建运行](https://github.com/wouldkeep/WouldBag/actions/workflows/windows-build.yml)。仓库有写权限的维护者在 **Actions → Windows x64 build (unsigned) → Run workflow** 里选择 **main** 和 **v0.2.9-review.4**，或运行：
+
+    gh workflow run windows-build.yml --repo wouldkeep/WouldBag --ref main -f source=v0.2.9-review.4
+
+旧 R4 标签创建时没有这个工作流，因此不修改标签，也不向旧标签派发。本次工作流从默认分支启动，只允许本仓库和 main，并在独立工作目录签出已经审查的源码提交 `2a61abe391ccaa46249eb1c4eb76315eafe201a1`。构建前还核对公开标签、Git tree 及干净的工作目录；如果标签不再指向该提交会停止。以后要支持新一版，先审查新标签和源码提交，再同步更新工作流和构建脚本的锁定值。不自动构建 PR、外部仓库、未来标签或用户提供的任意 ref。
+
+### 构建材料和最小权限
+
+- [构建脚本](ci_build.py) 从官方 HTTPS 地址下载，版本、预期 SHA-256 / SHA-512、包体上限分别锁定；异常内容或其他来源的跳转会使构建失败。不使用私人缓存、包管理器脚本或未核对的镜像，也不降低 TLS 或校验要求。
+- Node.js x64、WebView2 SDK、SIL OFL 文本沿用上文已审核版本与哈希。Node.js 的分发包固定并核对内含可执行文件的 OpenJS Foundation 签名；WebView2 SDK 精确匹配前述官方包哈希。六个浏览器依赖逐件核对[固定公开提交的资源锁](https://github.com/wouldkeep/WouldBag/blob/2a61abe391ccaa46249eb1c4eb76315eafe201a1/tools/assets.lock.json)，保留打包产物中的[第三方署名](../../THIRD_PARTY.md)。
+- [fontTools 4.62.1](https://pypi.org/project/fonttools/4.62.1/) 为 CI 构建用 MIT 工具，不进入安装器；纯 Python wheel SHA-256 为 `7487782e2113861f4ddcc07c3436450659e3caa5e470b27dc2177cade2d8e7fd`，先校验，再离线、无依赖安装。
+- 使用 GitHub 标准托管的 Windows Server 2025 x64 镜像和镜像中的 .NET Framework x64 编译器。Python 锁定 3.13.17 x64；镜像会随 GitHub 更新，记录实际镜像版本，不视为固定编译器字节。
+- 唯一外部 Actions 为 GitHub 官方 [checkout v5.0.1](https://github.com/actions/checkout/tree/93cb6efe18208431cddfb8368fd83d5badbf9bfd)、[setup-python v6.1.0](https://github.com/actions/setup-python/tree/83679a892e2d95755f2dac6acb0bfd1e9ac5d548)、[upload-artifact v6.0.0](https://github.com/actions/upload-artifact/tree/b7c566a772e6b6bfb58ed0dc250532a479d7789f)，均锁定完整提交 SHA。权限只给 `contents: read`，不保留 checkout 凭据，不用外部凭据、签名密钥或 OIDC，也不写 Release。
+
+### 对照产物和源码
+
+成功运行的 **Artifacts** 中有一个限期 30 天的归档：仅包含未签名的 Windows x64 EXE、`SHA256SUMS.txt` 和 `BUILD-PROVENANCE.json`。运行与日志公开，获取归档需登录 GitHub。构建跑 127 项源码测试，校验 EXE 架构、签名状态、内嵌文件清单和必要许可；不会在托管服务器安装或启动桌面软件。构建记录列出源码提交与树、运行 URL、工作流提交、锁定输入和 EXE 的 SHA-256；它**不是**签名证明，也不保证与原 GitHub Release 安装包字节相同。
+
+    Get-FileHash -Algorithm SHA256 -LiteralPath '.\WouldBag-Practice-Setup-x64.exe'
+
+比对**该次运行**产出的清单，不要使用旧 Release 的摘要验证新构建。CI 归档不是新版 Release，不改变原发包；未签名文件可能被 Windows 拦截，请不要绕过。
