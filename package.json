@@ -1,0 +1,14 @@
+{
+  "name": "wouldbag-local-review",
+  "private": true,
+  "version": "0.0.0-review.1",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.13.0 <25"
+  },
+  "scripts": {
+    "start": "node tools/local.mjs serve",
+    "test": "node tools/local.mjs test"
+  }
+}

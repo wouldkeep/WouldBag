@@ -1,0 +1,253 @@
+.backlog-project-nav {
+  display: flex;
+  gap: 14px;
+  margin: 0 0 15px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.backlog-project-nav .backlog-tab {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.backlog-project-nav .backlog-tab[aria-pressed=true] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 650;
+}
+.backlog-project-nav .backlog-tab:focus-visible { outline-offset: -3px; }
+.project-backlog-panel { max-width: 1400px; margin-inline: auto; color: var(--text); }
+.project-backlog-panel[hidden], .backlog-project-overview[hidden] { display: none; }
+.workspace.reading:has(.project-backlog-panel:not([hidden])) { grid-template-columns: var(--nav-width) minmax(0,1fr); }
+.workspace.reading.nav-collapsed:has(.project-backlog-panel:not([hidden])) { grid-template-columns: minmax(0,1fr); }
+.workspace.reading:has(.project-backlog-panel:not([hidden])) > .collection { display: none; }
+.workspace.reading:has(.project-backlog-panel:not([hidden])) > .reader { background: var(--bg); }
+.project-backlog-panel h3, .project-backlog-panel h4 { margin: 0; line-height: 1.5; }
+.project-backlog-panel p { margin: 5px 0 0; overflow-wrap: anywhere; }
+.backlog-card {
+  padding: 14px 17px;
+  margin: 0 0 11px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.backlog-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.backlog-head h3 { font-size: 16px; }
+.backlog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
+.backlog-actions .error { flex: 1; }
+.backlog-actions .backlog-delete-option { margin-inline-end: auto; color: var(--danger); }
+.backlog-actions .backlog-delete-confirm { color: var(--danger); border-color: var(--danger); }
+.project-backlog-panel button.secondary, .project-backlog-panel button.quiet, .backlog-actions button {
+  min-height: 31px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+.project-backlog-panel button .ui-icon { margin-right: 4px; width: 14px; height: 14px; vertical-align: middle; }
+.backlog-method { color: var(--text); }
+.backlog-multiline { white-space: pre-wrap; overflow-wrap: anywhere; }
+.backlog-search-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(116px, 22%); align-items: end; gap: 10px; }
+.backlog-search-bar .field, .backlog-search-filters .field { margin: 0; }
+.backlog-search-query { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.backlog-search-query input { flex: 1 1 auto; width: 0; min-width: 0; }
+.backlog-search-query button { flex: 0 0 auto; }
+.backlog-search-query button[hidden], .backlog-search-results[hidden] { display: none; }
+.backlog-search-filters { margin-top: 9px; }
+.backlog-search-filters summary, .backlog-review-reasons summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+.backlog-search-filters .backlog-edit-grid { margin-top: 8px; }
+.backlog-search-results { margin-top: 8px; border-top: 1px solid var(--line); }
+.backlog-search-list { max-height: 19rem; overflow: auto; list-style: none; margin: 4px 0 0; padding: 0; }
+.backlog-search-list > li + li { border-top: 1px solid var(--line); }
+.project-backlog-panel button.backlog-search-result {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: 7px 8px;
+}
+.backlog-search-result small { grid-column: 1 / -1; color: var(--muted); }
+.backlog-tool-list { display: grid; gap: 6px; }
+.backlog-tool-list > button { justify-self: stretch; text-align: left; }
+.backlog-tool-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.backlog-tool-row > span { min-width: 0; overflow-wrap: anywhere; }
+.backlog-draft-status:empty { display: none; }
+.backlog-draft-recovery { background: var(--accent-soft); padding: 8px 10px; border-radius: 6px; margin: 0; }
+.backlog-task-schedule { display: block; font-weight: 400; margin-top: 2px; }
+.backlog-review-reasons { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 7px; }
+.backlog-review-reasons ul { margin: 4px 0; padding-inline-start: 20px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+@media (max-width: 650px) {
+  .backlog-search-bar { grid-template-columns: minmax(0, 1fr); }
+}
+.backlog-muted, .backlog-contract, .backlog-footnote { color: var(--muted); font-size: 12px; }
+.backlog-contract { margin-top: 5px; }
+.backlog-contract summary { width: fit-content; cursor: pointer; }
+.backlog-progress-line { display: flex; align-items: center; gap: 10px; margin-top: 9px; font-size: 12px; }
+.project-backlog-panel progress {
+  appearance: none;
+  width: 104px;
+  max-width: 45%;
+  height: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--line);
+  color: var(--accent);
+  overflow: hidden;
+}
+.project-backlog-panel progress::-webkit-progress-bar { background: var(--line); }
+.project-backlog-panel progress::-webkit-progress-value { background: var(--accent); border-radius: inherit; }
+.backlog-stage-list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(151px,1fr);
+  gap: 14px;
+  margin: 9px 0 0;
+  padding: 3px 2px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.backlog-stage-list > li { min-width: 0; position: relative; }
+.backlog-stage-list > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 47%;
+  left: 100%;
+  width: 14px;
+  height: 1px;
+  background: var(--line);
+}
+.backlog-stage-choice {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: 100%;
+  height: 100%;
+  min-height: 92px;
+  gap: 6px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  text-align: left;
+}
+.backlog-stage-choice[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); }
+.backlog-stage-choice:hover { border-color: var(--accent); }
+.backlog-stage-choice:focus-visible { outline-offset: -3px; }
+.backlog-stage-choice strong { font-size: 14px; overflow-wrap: anywhere; }
+.backlog-stage-meta, .backlog-stage-foot { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.backlog-stage-state, .backlog-stage-foot { color: var(--muted); font-size: 11px; }
+.backlog-stage-number {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--line);
+  font-size: 11px;
+}
+.backlog-stage-choice[aria-pressed=true] .backlog-stage-number { background: var(--accent); color: var(--on-accent, white); }
+.backlog-filter { margin-top: 10px; display: flex; gap: 4px; border-top: 1px solid var(--line); padding-top: 6px; }
+.backlog-filter button[aria-pressed=true] { color: var(--accent); background: var(--accent-soft); }
+.backlog-branches { position: relative; margin: 0; padding: 0 0 0 20px; list-style: none; }
+.backlog-branches.root { padding-left: 0; }
+.backlog-branches:not(.root)::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 0;
+  bottom: 20px;
+  width: 1px;
+  background: var(--line);
+}
+.backlog-branches > li { position: relative; min-width: 0; padding-top: 4px; }
+.backlog-branches:not(.root) > li::before {
+  content: '';
+  position: absolute;
+  left: -13px;
+  top: 22px;
+  width: 13px;
+  height: 1px;
+  background: var(--line);
+}
+.backlog-branches:not(.root) > li:last-child::after {
+  content: '';
+  position: absolute;
+  left: -13px;
+  top: 23px;
+  bottom: 0;
+  width: 1px;
+  background: var(--surface);
+}
+.backlog-branch-line, .backlog-task-line { display: flex; align-items: center; min-width: 0; gap: 5px; padding-right: 4px; border-radius: 7px; }
+.backlog-branch-line { border: 1px solid var(--line); background: var(--surface-2); }
+.backlog-branch-content > p, .backlog-branch-content > details { margin-inline: 9px; }
+.backlog-task.expanded > .backlog-task-line { background: var(--accent-soft); }
+.backlog-node-toggle {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: 9px;
+  min-width: 0;
+  min-height: 38px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--text);
+  padding: 5px 8px;
+}
+.backlog-node-toggle:hover { background: var(--accent-soft); color: var(--accent); }
+.backlog-node-toggle small { color: var(--muted); font-size: 11px; }
+.backlog-node-title { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.backlog-caret { width: 6px; height: 6px; flex: 0 0 6px; border-right: 1.5px solid currentColor; border-top: 1.5px solid currentColor; transform: rotate(45deg); margin-right: 4px; }
+.backlog-node-toggle[aria-expanded=true] .backlog-caret { transform: rotate(135deg); }
+.backlog-status { display: inline-block; flex: 0 0 auto; padding: 2px 6px; border-radius: 5px; background: var(--surface-2); color: var(--muted); font-size: 11px; }
+.backlog-status.doing, .backlog-status.testing { color: #254caf; background: #edf3ff; }
+.backlog-status.review, .backlog-status.inconclusive { color: #735015; background: #fbf0dc; }
+.backlog-status.blocked, .backlog-status.fail, .backlog-status.rejected { color: #963c31; background: #f9ecea; }
+.backlog-status.done, .backlog-status.pass, .backlog-status.supported { color: #1b624a; background: #e6f4ed; }
+.backlog-task-detail { padding: 10px 11px; margin: 4px 0 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-2); }
+.backlog-task-detail .backlog-method { font-size: 13px; }
+.backlog-detail-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 9px; }
+.backlog-detail-cell { min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.backlog-detail-cell h4 { color: var(--text); font-size: 13px; }
+.backlog-detail-list { display: grid; gap: 7px; padding: 0; margin: 4px 0; list-style: none; font-size: 12px; }
+.backlog-check { display: flex; align-items: flex-start; gap: 6px; cursor: pointer; }
+.backlog-check input { margin: 2px 0 0; width: 15px; min-width: 15px; min-height: 0; height: 15px; padding: 0; accent-color: var(--accent); }
+.backlog-criterion { display: flex; align-items: flex-start; justify-content: space-between; gap: 7px; }
+.backlog-task-detail .text-button { min-height: 24px; padding: 2px 1px; font-size: 12px; }
+.backlog-dependencies { justify-content: flex-start; margin-top: 7px; font-size: 12px; color: var(--muted); }
+.backlog-editor { display: grid; gap: 10px; }
+.backlog-edit-section { padding: 9px; border: 1px solid var(--line); border-radius: 7px; }
+.backlog-edit-section summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.backlog-edit-rows { display: grid; gap: 7px; margin: 7px 0; }
+.backlog-edit-row, .backlog-review-section { padding: 7px; background: var(--surface-2); border-radius: 6px; }
+.backlog-edit-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 7px; }
+.backlog-edit-grid input:not([type=checkbox]), .backlog-edit-grid select { width: 100%; }
+.backlog-reference-select .text-button { padding-inline: 0; min-height: 26px; font-size: 11px; }
+.backlog-review-section h4 { margin: 0; }
+.backlog-review-section details { margin-top: 5px; }
+.backlog-review-section summary { cursor: pointer; }
+.backlog-review-section pre { padding: 8px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); }
+#backlog-collection-import { flex: 0 0 auto; }
+
+@media (max-width: 850px) {
+  .workspace.reading:has(.project-backlog-panel:not([hidden])) { grid-template-columns: minmax(0,1fr); }
+  .collection-head:has(#backlog-collection-import) { flex-wrap: wrap; }
+}
+@media (max-width: 570px) {
+  .backlog-card { padding: 10px; }
+  .backlog-stage-list { grid-auto-flow: row; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+  .backlog-stage-list > li::after { display: none; }
+  .backlog-detail-grid, .backlog-edit-grid { grid-template-columns: minmax(0,1fr); }
+  .backlog-inline-checks { display: none; }
+  .backlog-branches { padding-left: 14px; }
+  .backlog-branches:not(.root)::before { left: 4px; }
+  .backlog-branches:not(.root) > li::before { left: -10px; width: 10px; }
+  .backlog-branches:not(.root) > li:last-child::after { left: -10px; }
+}

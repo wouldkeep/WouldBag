@@ -1,0 +1,1579 @@
+/* ==========================================================================
+   WouldBag Round 2 — Motion Choreography, Astrolabe Optical AI Emblem,
+   Global Command Palette, Project×Topic Knowledge Matrix & Visual Diff
+   ========================================================================== */
+
+:root {
+  --wb-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --wb-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --wb-ease-spring: cubic-bezier(0.34, 1.38, 0.64, 1);
+  --wb-dur-fast: 140ms;
+  --wb-dur-base: 220ms;
+  --wb-dur-slow: 360ms;
+
+  /* Minimal 2D Line Avatar Semantic Tokens (Light) */
+  --la-stroke-ink: var(--wb-ink, #1f2428);
+  --la-stroke-muted: rgba(31, 36, 40, 0.38);
+  --la-stroke-accent: var(--wb-accent, #1d5d6b);
+  --la-stroke-wait: #b97817;
+  --la-stroke-ok: #1f7a53;
+  --la-stroke-err: #c24136;
+}
+
+:root[data-theme="dark"] {
+  --la-stroke-ink: var(--wb-ink, #e8eceb);
+  --la-stroke-muted: rgba(232, 236, 235, 0.36);
+  --la-stroke-accent: var(--wb-accent, #5eb8c9);
+  --la-stroke-wait: #e3ac4b;
+  --la-stroke-ok: #4ec48e;
+  --la-stroke-err: #eb6d61;
+}
+
+/* ==========================================================================
+   1. Choreographed Keyframes (GPU-composited transform/opacity only)
+   ========================================================================== */
+@keyframes wb-fade-up {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes wb-dialog-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes wb-backdrop-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes wb-panel-morph {
+  from { opacity: 0; transform: translateY(14px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes wb-expand-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes wb-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Minimal 2D Line Avatar Restrained Motion Keyframes */
+@keyframes la-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+@keyframes la-flow-draw {
+  0% { stroke-dashoffset: 38; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes la-stream-pulse {
+  0%, 100% { transform: scaleY(0.45); opacity: 0.55; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes la-wait-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.92); }
+}
+
+@keyframes la-check-draw {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes la-error-jolt {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2.5px); }
+  55% { transform: translateX(2px); }
+  80% { transform: translateX(-1px); }
+}
+
+/* Woven Interlace Hexagram Avatar Keyframes */
+@keyframes hx-spin-slow {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(3.2deg); }
+}
+
+@keyframes hx-flow {
+  0% { stroke-dashoffset: 112; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* ==========================================================================
+   2. Application-Wide Motion Polish
+   ========================================================================== */
+#studio-home:not([hidden]) > .wb-page-wrap,
+#projects-hub:not([hidden]) > .wb-page-wrap,
+#ai-hub:not([hidden]) > .wb-page-wrap,
+#idea-pool:not([hidden]) > .wb-page-wrap {
+  animation: wb-fade-up var(--wb-dur-base) var(--wb-ease-out) both;
+}
+
+.wb-hub-panel > * {
+  animation: wb-fade-up 200ms var(--wb-ease-out) both;
+}
+
+.studio-nav,
+.project-shortcut,
+.sidebar-footer button {
+  transition: background-color var(--wb-dur-fast) ease, color var(--wb-dur-fast) ease, transform var(--wb-dur-fast) var(--wb-ease-out), box-shadow var(--wb-dur-fast) ease;
+}
+
+.studio-nav:hover:not(:disabled),
+.project-shortcut:hover:not(:disabled) {
+  transform: translateX(2px);
+}
+
+.studio-nav.active {
+  transform: none;
+}
+
+.wb-pulse-tile,
+.wb-project-card,
+.idea-card,
+.wb-ai-card,
+.secondary-project,
+.new-content-choice {
+  transition: transform var(--wb-dur-fast) var(--wb-ease-out), box-shadow var(--wb-dur-base) var(--wb-ease-out), background-color var(--wb-dur-fast) ease, border-color var(--wb-dur-fast) ease;
+}
+
+.wb-pulse-tile:hover:not(:disabled),
+.wb-project-card:hover,
+.idea-card:hover:not(:disabled),
+.wb-ai-card:hover {
+  transform: translateY(-2px);
+}
+
+.wb-pulse-tile:active:not(:disabled),
+button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Dialog smooth elevation + backdrop */
+dialog[open] {
+  animation: wb-dialog-enter var(--wb-dur-base) var(--wb-ease-out) both;
+}
+
+dialog[open]::backdrop {
+  animation: wb-backdrop-fade 180ms ease both;
+}
+
+/* Backlog & Details smooth expansion */
+.backlog-task-detail,
+.backlog-branch-content,
+.idea-advanced-details[open] > .idea-filters,
+.evidence-drawer[open] > .sources,
+.evidence-drawer[open] > .relations {
+  animation: wb-expand-in 190ms var(--wb-ease-out) both;
+}
+
+.backlog-caret {
+  transition: transform 180ms var(--wb-ease-out);
+}
+
+/* Progress bars glide smoothly */
+.wb-project-progress-fill {
+  transition: width 420ms var(--wb-ease-out);
+}
+
+.backlog-stage-choice {
+  transition: transform var(--wb-dur-fast) var(--wb-ease-out), background-color var(--wb-dur-fast) ease, box-shadow var(--wb-dur-base) ease;
+}
+
+.backlog-stage-choice:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+/* Context menu pop */
+.context-menu,
+.reader-more[open] > .reader-more-menu,
+.layout-control[open] > .layout-menu {
+  animation: wb-expand-in 140ms var(--wb-ease-out) both;
+}
+
+/* Notice toast entrance */
+#notice[style*="display: block"] {
+  animation: wb-fade-up 200ms var(--wb-ease-out) both;
+}
+
+/* Loading state subtle mineral shimmer */
+.studio-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  border-radius: var(--wb-radius-md);
+  background: linear-gradient(90deg, var(--wb-surface) 25%, var(--wb-surface-subtle) 50%, var(--wb-surface) 75%);
+  background-size: 200% 100%;
+  animation: wb-shimmer 1.8s infinite linear;
+  color: var(--wb-ink-muted);
+}
+
+/* ==========================================================================
+   3. Pluggable AI Avatar Host & Default Minimal 2D Line Avatar ("极简线稿")
+   ========================================================================== */
+.assistant-avatar-dock {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 1210;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.assistant-avatar-dock:hover, .assistant-avatar-dock.popover-open {
+  pointer-events: auto;
+}
+
+.assistant-avatar-dock[data-edge="left"] {
+  left: 22px;
+  right: auto;
+  align-items: flex-start;
+}
+
+.assistant-avatar-dock[data-valign="top"] {
+  flex-direction: column-reverse;
+}
+
+.assistant-avatar-dock[hidden] {
+  display: none !important;
+}
+
+/* Flat Architectural 2D Trigger Surface (NO 3D sphere, NO glass gradient, NO halo) */
+.assistant-ball.avatar-trigger {
+  position: relative;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  min-height: 50px;
+  padding: 0;
+  border-radius: 15px;
+  border: 1px solid var(--wb-hairline-strong);
+  background: var(--wb-surface);
+  color: var(--wb-ink);
+  box-shadow: var(--wb-shadow-sm);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: none;
+  overflow: visible;
+  transition:
+    transform 180ms var(--wb-ease-out),
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 200ms var(--wb-ease-out);
+}
+
+.assistant-ball.avatar-trigger:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  background: var(--wb-surface);
+  border-color: var(--la-stroke-accent);
+  box-shadow: var(--wb-shadow-md);
+}
+
+.assistant-ball.avatar-trigger:active:not(:disabled) {
+  transform: scale(0.965);
+}
+
+/* Frameless stage opt-in for future character adapters (e.g. transparent PNG / Live2D / 3D Companion) */
+.assistant-ball.avatar-trigger[data-frameless="true"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.assistant-ball.avatar-trigger[data-frameless="true"]:hover:not(:disabled) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.assistant-avatar-slot,
+.assistant-avatar-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+}
+
+/* Subtle Semantic Frame Hairline Hints on Active Runtime States */
+.assistant-avatar-dock[data-ai-state="thinking"] .assistant-ball.avatar-trigger:not([data-frameless="true"]),
+.assistant-avatar-dock[data-ai-state="streaming"] .assistant-ball.avatar-trigger:not([data-frameless="true"]) {
+  border-color: var(--la-stroke-accent);
+}
+
+.assistant-avatar-dock[data-ai-state="waiting"] .assistant-ball.avatar-trigger:not([data-frameless="true"]) {
+  border-color: var(--la-stroke-wait);
+}
+
+.assistant-avatar-dock[data-ai-state="completed"] .assistant-ball.avatar-trigger:not([data-frameless="true"]) {
+  border-color: var(--la-stroke-ok);
+}
+
+.assistant-avatar-dock[data-ai-state="error"] .assistant-ball.avatar-trigger:not([data-frameless="true"]) {
+  border-color: var(--la-stroke-err);
+  animation: la-error-jolt 280ms ease 1;
+}
+
+/* --- Default LineAvatar Pure 2D Monoline SVG Styles --- */
+.la-svg {
+  width: var(--la-size, 36px);
+  height: var(--la-size, 36px);
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.la-stroke {
+  fill: none;
+  stroke: var(--la-stroke-ink);
+  stroke-width: 1.95;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    stroke 200ms ease,
+    opacity 200ms ease,
+    transform 220ms var(--wb-ease-out),
+    stroke-dashoffset 260ms var(--wb-ease-out);
+}
+
+.la-arch-top,
+.la-arch-bottom {
+  transform-origin: 24px 24px;
+}
+
+.la-connector {
+  stroke: var(--la-stroke-accent);
+  stroke-dasharray: 14;
+  stroke-dashoffset: 14;
+  opacity: 0;
+}
+
+.la-ribbon {
+  transform-origin: 24px 24px;
+  animation: la-breathe 6s ease-in-out infinite;
+}
+
+.la-ribbon-flow {
+  stroke: var(--la-stroke-accent);
+  stroke-dasharray: 12 26;
+  stroke-dashoffset: 38;
+  opacity: 0;
+}
+
+.la-nodes {
+  transform: translate(var(--la-look-x, 0px), var(--la-look-y, 0px));
+  transition: transform 180ms var(--wb-ease-out), opacity 180ms ease;
+}
+
+.la-node {
+  fill: var(--la-stroke-ink);
+  transition: fill 200ms ease, transform 200ms var(--wb-ease-out);
+}
+
+.la-node-right {
+  fill: var(--la-stroke-accent);
+}
+
+.la-stream {
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.la-stream-bar {
+  stroke: var(--la-stroke-accent);
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.la-wait {
+  opacity: 0;
+  transform-origin: 24px 11.2px;
+  transition: opacity 180ms ease;
+}
+
+.la-wait-ring {
+  fill: var(--wb-surface);
+  stroke: var(--la-stroke-wait);
+  stroke-width: 1.8;
+}
+
+.la-wait-dot {
+  fill: var(--la-stroke-wait);
+}
+
+.la-check {
+  stroke: var(--la-stroke-ok);
+  stroke-width: 2.15;
+  stroke-dasharray: 28;
+  stroke-dashoffset: 28;
+  opacity: 0;
+}
+
+.la-error {
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.la-error-seg {
+  stroke: var(--la-stroke-ink);
+}
+
+.la-error-break {
+  stroke: var(--la-stroke-err);
+  stroke-width: 2.05;
+}
+
+/* 1. Idle (calm base defaults above) */
+
+/* 2. Hover: arches gently open, inquiry ribbon lights in accent color */
+.la-svg[data-state="hover"] .la-arch-top {
+  transform: translateY(-1.3px);
+}
+
+.la-svg[data-state="hover"] .la-arch-bottom {
+  transform: translateY(1.3px);
+}
+
+.la-svg[data-state="hover"] .la-ribbon {
+  stroke: var(--la-stroke-accent);
+  animation: none;
+}
+
+/* 3. Activated: open arches connect cleanly into a complete attentive frame */
+.la-svg[data-state="active"] .la-arch-top,
+.la-svg[data-state="active"] .la-arch-bottom {
+  stroke: var(--la-stroke-accent);
+}
+
+.la-svg[data-state="active"] .la-connector {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+
+.la-svg[data-state="active"] .la-ribbon {
+  stroke: var(--la-stroke-ink);
+  animation: none;
+}
+
+/* 4. Thinking: stroke-drawing flow traces smoothly across the inquiry path */
+.la-svg[data-state="thinking"] .la-ribbon {
+  stroke: var(--la-stroke-muted);
+  animation: none;
+}
+
+.la-svg[data-state="thinking"] .la-ribbon-flow {
+  opacity: 1;
+  animation: la-flow-draw 1.45s linear infinite;
+}
+
+.la-svg[data-state="thinking"] .la-connector {
+  opacity: 0.55;
+  stroke-dashoffset: 0;
+}
+
+.la-svg[data-state="thinking"] .la-node {
+  fill: var(--la-stroke-accent);
+}
+
+/* 5. Streaming: local synchronized writing strokes */
+.la-svg[data-state="streaming"] .la-ribbon,
+.la-svg[data-state="streaming"] .la-nodes {
+  opacity: 0;
+  animation: none;
+}
+
+.la-svg[data-state="streaming"] .la-arch-top,
+.la-svg[data-state="streaming"] .la-arch-bottom {
+  stroke: var(--la-stroke-accent);
+}
+
+.la-svg[data-state="streaming"] .la-stream {
+  opacity: 1;
+}
+
+.la-svg[data-state="streaming"] .la-stream-1 {
+  animation: la-stream-pulse 1.05s ease-in-out infinite;
+}
+
+.la-svg[data-state="streaming"] .la-stream-2 {
+  animation: la-stream-pulse 1.05s ease-in-out 180ms infinite;
+}
+
+.la-svg[data-state="streaming"] .la-stream-3 {
+  animation: la-stream-pulse 1.05s ease-in-out 360ms infinite;
+}
+
+/* 6. Waiting for User: calm amber ring-and-dot prompt */
+.la-svg[data-state="waiting"] .la-arch-top {
+  stroke: var(--la-stroke-wait);
+}
+
+.la-svg[data-state="waiting"] .la-wait {
+  opacity: 1;
+  animation: la-wait-pulse 2.8s ease-in-out infinite;
+}
+
+.la-svg[data-state="waiting"] .la-node-right {
+  fill: var(--la-stroke-wait);
+}
+
+/* 7. Completed: clean single-stroke emerald checkmark draws once */
+.la-svg[data-state="completed"] .la-ribbon,
+.la-svg[data-state="completed"] .la-nodes {
+  opacity: 0;
+  animation: none;
+}
+
+.la-svg[data-state="completed"] .la-arch-top,
+.la-svg[data-state="completed"] .la-arch-bottom {
+  stroke: var(--la-stroke-ok);
+}
+
+.la-svg[data-state="completed"] .la-check {
+  opacity: 1;
+  animation: la-check-draw 380ms var(--wb-ease-out) forwards;
+}
+
+/* 8. Error: arches separate & central line fractures cleanly */
+.la-svg[data-state="error"] .la-ribbon,
+.la-svg[data-state="error"] .la-nodes {
+  opacity: 0;
+  animation: none;
+}
+
+.la-svg[data-state="error"] .la-arch-top {
+  stroke: var(--la-stroke-err);
+  transform: translateY(-2px);
+}
+
+.la-svg[data-state="error"] .la-arch-bottom {
+  stroke: var(--la-stroke-err);
+  transform: translateY(2px);
+}
+
+.la-svg[data-state="error"] .la-error {
+  opacity: 1;
+}
+
+/* Explicit reducedMotion flag propagated from Host */
+.la-svg[data-reduced-motion="true"] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.la-svg[data-reduced-motion="true"][data-state="completed"] .la-check {
+  stroke-dashoffset: 0;
+}
+
+/* --- Default HexagramAvatar ("织棱六芒 · Woven Interlace") 2D Monoline Styles --- */
+.hx-svg {
+  width: var(--hx-size, 36px);
+  height: var(--hx-size, 36px);
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hx-origin {
+  transform-origin: 24px 24px;
+}
+
+.hx-s {
+  fill: none;
+  stroke: var(--la-stroke-ink);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    stroke 200ms ease,
+    opacity 200ms ease,
+    transform 240ms var(--wb-ease-out),
+    stroke-dashoffset 280ms var(--wb-ease-out);
+}
+
+.hx-accent {
+  stroke: var(--la-stroke-accent);
+}
+
+.hx-fill-accent {
+  fill: var(--la-stroke-accent);
+  transition: fill 200ms ease, transform 200ms var(--wb-ease-out), opacity 180ms ease;
+}
+
+.hx-look {
+  transform: translate(var(--hx-look-x, 0px), var(--hx-look-y, 0px));
+  transition: transform 180ms var(--wb-ease-out), opacity 180ms ease;
+}
+
+.hx-lock-ring {
+  opacity: 0;
+  stroke: var(--la-stroke-accent);
+  stroke-width: 1.35;
+  stroke-dasharray: 98;
+  stroke-dashoffset: 98;
+}
+
+.hx-flow-path {
+  opacity: 0;
+  stroke: var(--la-stroke-accent);
+  stroke-dasharray: 28 84;
+  stroke-dashoffset: 112;
+}
+
+.hx-flow-b {
+  animation-delay: -1.05s;
+}
+
+.hx-stream-g {
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.hx-stream-bar {
+  stroke: var(--la-stroke-accent);
+  stroke-width: 1.95;
+  stroke-linecap: round;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.hx-wait-g {
+  opacity: 0;
+  transform-origin: 24px 7.4px;
+  transition: opacity 180ms ease;
+}
+
+.hx-wait-ring {
+  fill: var(--wb-surface);
+  stroke: var(--la-stroke-wait);
+  stroke-width: 1.75;
+}
+
+.hx-wait-dot {
+  fill: var(--la-stroke-wait);
+}
+
+.hx-check {
+  fill: none;
+  stroke: var(--la-stroke-ok);
+  stroke-width: 2.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+  opacity: 0;
+}
+
+.hx-err-slash {
+  fill: none;
+  stroke: var(--la-stroke-err);
+  stroke-width: 2.05;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+/* 1. Idle */
+.hx-svg[data-state="idle"] .hx-idle-breathe {
+  animation: la-breathe 6.2s ease-in-out infinite;
+}
+
+.hx-svg[data-state="idle"] .hx-tri-b {
+  animation: hx-spin-slow 8s ease-in-out infinite;
+}
+
+/* 2. Hover */
+.hx-svg[data-state="hover"] .hx-tri-a {
+  transform: translateY(-1.1px) rotate(-4deg);
+  stroke: var(--la-stroke-accent);
+}
+
+.hx-svg[data-state="hover"] .hx-tri-b {
+  transform: translateY(1.1px) rotate(4deg);
+}
+
+.hx-svg[data-state="hover"] .hx-core-dot {
+  transform: scale(1.22);
+}
+
+/* 3. Activated */
+.hx-svg[data-state="active"] .hx-lock-ring {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+
+.hx-svg[data-state="active"] .hx-tri-a {
+  stroke: var(--la-stroke-accent);
+}
+
+/* 4. Thinking */
+.hx-svg[data-state="thinking"] .hx-tri-a,
+.hx-svg[data-state="thinking"] .hx-tri-b {
+  stroke: var(--la-stroke-muted);
+}
+
+.hx-svg[data-state="thinking"] .hx-flow-path {
+  opacity: 1;
+  animation: hx-flow 2.1s linear infinite;
+}
+
+.hx-svg[data-state="thinking"] .hx-core-dot {
+  animation: la-breathe 1.2s ease-in-out infinite;
+}
+
+/* 5. Streaming */
+.hx-svg[data-state="streaming"] .hx-core-hide {
+  opacity: 0;
+}
+
+.hx-svg[data-state="streaming"] .hx-tri-a {
+  stroke: var(--la-stroke-accent);
+}
+
+.hx-svg[data-state="streaming"] .hx-stream-g {
+  opacity: 1;
+}
+
+.hx-svg[data-state="streaming"] .hx-sb-1 {
+  animation: la-stream-pulse 1.0s ease-in-out 0ms infinite;
+}
+
+.hx-svg[data-state="streaming"] .hx-sb-2 {
+  animation: la-stream-pulse 1.0s ease-in-out 170ms infinite;
+}
+
+.hx-svg[data-state="streaming"] .hx-sb-3 {
+  animation: la-stream-pulse 1.0s ease-in-out 340ms infinite;
+}
+
+/* 6. Waiting */
+.hx-svg[data-state="waiting"] .hx-tri-a {
+  stroke: var(--la-stroke-wait);
+}
+
+.hx-svg[data-state="waiting"] .hx-wait-g {
+  opacity: 1;
+  animation: la-wait-pulse 2.6s ease-in-out infinite;
+}
+
+.hx-svg[data-state="waiting"] .hx-core-dot {
+  fill: var(--la-stroke-wait);
+}
+
+/* 7. Completed */
+.hx-svg[data-state="completed"] .hx-core-hide {
+  opacity: 0;
+}
+
+.hx-svg[data-state="completed"] .hx-tri-a,
+.hx-svg[data-state="completed"] .hx-tri-b {
+  stroke: var(--la-stroke-ok);
+}
+
+.hx-svg[data-state="completed"] .hx-tri-b {
+  opacity: 0.34;
+}
+
+.hx-svg[data-state="completed"] .hx-check {
+  opacity: 1;
+  animation: la-check-draw 380ms var(--wb-ease-out) forwards;
+}
+
+/* 8. Error */
+.hx-svg[data-state="error"] .hx-core-hide {
+  opacity: 0;
+}
+
+.hx-svg[data-state="error"] .hx-tri-a {
+  stroke: var(--la-stroke-err);
+  transform: translateY(-2.4px) rotate(-5deg);
+}
+
+.hx-svg[data-state="error"] .hx-tri-b {
+  stroke: var(--la-stroke-err);
+  transform: translateY(2.4px) rotate(5deg);
+  opacity: 0.68;
+}
+
+.hx-svg[data-state="error"] .hx-err-slash {
+  opacity: 1;
+}
+
+/* Reduced motion for HexagramAvatar */
+.hx-svg[data-reduced-motion="true"],
+.hx-svg[data-reduced-motion="true"] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.hx-svg[data-reduced-motion="true"][data-state="completed"] .hx-check {
+  stroke-dashoffset: 0;
+}
+
+.hx-svg[data-reduced-motion="true"][data-state="thinking"] .hx-flow-path {
+  stroke-dashoffset: 18;
+}
+
+/* Status Pill Badge on Trigger Corner */
+.avatar-status-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--wb-radius-pill);
+  background: var(--la-stroke-wait);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--wb-surface);
+  pointer-events: none;
+}
+
+.assistant-avatar-dock[data-ai-state="error"] .avatar-status-badge {
+  background: var(--la-stroke-err);
+}
+
+.avatar-status-badge[hidden] {
+  display: none;
+}
+
+/* Compact Live Status Chip shown beside trigger during active states */
+.avatar-state-tag {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 5px 11px;
+  border-radius: var(--wb-radius-pill);
+  background: var(--wb-surface);
+  color: var(--wb-ink);
+  border: 1px solid var(--wb-hairline-strong);
+  box-shadow: var(--wb-shadow-sm);
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: wb-fade-up 180ms var(--wb-ease-out) both;
+}
+
+.assistant-avatar-dock[data-edge="left"] .avatar-state-tag {
+  left: calc(100% + 10px);
+  right: auto;
+}
+
+.avatar-state-tag[hidden] {
+  display: none;
+}
+
+/* Hover Quick-Action Popover Card (Context-Aware!) */
+.avatar-quick-popover {
+  width: 248px;
+  padding: 12px;
+  border-radius: var(--wb-radius-md);
+  background: var(--wb-surface);
+  border: 1px solid var(--wb-hairline-strong);
+  box-shadow: var(--wb-shadow-lg);
+  display: grid;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(6px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 170ms var(--wb-ease-out), transform 200ms var(--wb-ease-out);
+}
+
+.assistant-avatar-dock:hover .avatar-quick-popover,
+.assistant-avatar-dock:focus-within .avatar-quick-popover,
+.assistant-avatar-dock.popover-open .avatar-quick-popover {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.avatar-quick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--wb-hairline);
+}
+
+.avatar-quick-head strong {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--wb-ink);
+}
+
+.avatar-quick-context {
+  font-size: 11.5px;
+  color: var(--wb-ink-muted);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.avatar-quick-actions {
+  display: grid;
+  gap: 4px;
+}
+
+.avatar-quick-btn {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 31px;
+  padding: 5px 9px;
+  font-size: 12.5px;
+  background: var(--wb-surface-subtle);
+  color: var(--wb-ink-secondary);
+  border-radius: var(--wb-radius-sm);
+}
+
+.avatar-quick-btn:hover:not(:disabled) {
+  background: var(--wb-accent-soft);
+  color: var(--wb-accent);
+}
+
+/* Mini Avatar Host inside Assistant Panel Header */
+.assistant-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.assistant-mini-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--wb-surface);
+  border: 1px solid var(--wb-hairline-strong);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.assistant-mini-avatar[data-frameless="true"] {
+  background: transparent;
+  border-color: transparent;
+}
+
+.assistant-state-pill {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: var(--wb-radius-pill);
+  background: var(--wb-status-neutral-bg);
+  color: var(--wb-status-neutral-ink);
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.assistant-state-pill[data-ai-state="thinking"],
+.assistant-state-pill[data-ai-state="streaming"] {
+  background: var(--wb-status-info-bg);
+  color: var(--wb-status-info-ink);
+}
+
+.assistant-state-pill[data-ai-state="waiting"] {
+  background: var(--wb-status-warn-bg);
+  color: var(--wb-status-warn-ink);
+}
+
+.assistant-state-pill[data-ai-state="completed"] {
+  background: var(--wb-status-success-bg);
+  color: var(--wb-status-success-ink);
+}
+
+.assistant-state-pill[data-ai-state="error"] {
+  background: var(--wb-status-danger-bg);
+  color: var(--wb-status-danger-ink);
+}
+
+.assistant-panel {
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+}
+
+.assistant-panel:not([hidden]) {
+  animation: wb-panel-morph 230ms var(--wb-ease-out) both;
+}
+
+/* Context-Aware Prompt Starter Chips inside Panel */
+.assistant-starters {
+  padding: 10px 16px 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 1px solid var(--wb-hairline);
+  background: var(--wb-surface-subtle);
+}
+
+.assistant-starters[hidden] {
+  display: none;
+}
+
+.assistant-starter-chip {
+  min-height: 28px;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: var(--wb-radius-pill);
+  background: var(--wb-surface);
+  color: var(--wb-ink-secondary);
+  border: 1px solid var(--wb-hairline-strong);
+}
+
+.assistant-starter-chip:hover:not(:disabled) {
+  background: var(--wb-accent-soft);
+  color: var(--wb-accent);
+  border-color: transparent;
+}
+
+/* ==========================================================================
+   4. Global Command Palette (Ctrl+K)
+   ========================================================================== */
+.cmd-palette-dialog {
+  width: min(640px, calc(100vw - 28px));
+  max-height: 76dvh;
+  padding: 0;
+  border-radius: var(--wb-radius-lg);
+  overflow: hidden;
+}
+
+.cmd-palette-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--wb-hairline);
+  background: var(--wb-surface);
+}
+
+.cmd-palette-search-row .ui-icon {
+  color: var(--wb-accent);
+  width: 18px;
+  height: 18px;
+}
+
+.cmd-palette-input {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 4px 0 !important;
+  font-size: 15px !important;
+  color: var(--wb-ink);
+}
+
+.cmd-palette-results {
+  overflow-y: auto;
+  max-height: 54dvh;
+  padding: 8px 10px 12px;
+  display: grid;
+  gap: 10px;
+  scrollbar-width: thin;
+}
+
+.cmd-group-label {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--wb-ink-faint);
+  padding: 4px 10px 2px;
+  letter-spacing: 0.04em;
+}
+
+.cmd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--wb-radius-sm);
+  background: transparent;
+  color: var(--wb-ink);
+  text-align: left;
+  box-shadow: none;
+}
+
+.cmd-item-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cmd-item-main .ui-icon {
+  color: var(--wb-ink-muted);
+  width: 16px;
+  height: 16px;
+}
+
+.cmd-item-text {
+  display: grid;
+  min-width: 0;
+}
+
+.cmd-item-text strong {
+  font-size: 13.5px;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmd-item-text small {
+  font-size: 11.5px;
+  color: var(--wb-ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmd-item.selected,
+.cmd-item:hover:not(:disabled) {
+  background: var(--wb-accent-soft);
+  color: var(--wb-ink);
+}
+
+.cmd-item.selected .ui-icon {
+  color: var(--wb-accent);
+}
+
+.cmd-enter-hint {
+  opacity: 0;
+  transition: opacity var(--wb-dur-fast) ease;
+}
+
+.cmd-item.selected .cmd-enter-hint {
+  opacity: 1;
+}
+
+.cmd-empty {
+  padding: 18px 14px;
+  margin: 0;
+  text-align: center;
+}
+
+/* Segmented Library View Switch (列表 / 矩阵) */
+.catalog-columns[hidden],
+#records[hidden],
+#knowledge-matrix-host[hidden] {
+  display: none !important;
+}
+
+.wb-view-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--wb-radius-pill);
+  background: var(--wb-surface-subtle);
+  border: 1px solid var(--wb-hairline);
+}
+
+.wb-view-switch button {
+  min-height: 26px;
+  padding: 3px 11px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 0;
+  border-radius: var(--wb-radius-pill);
+  background: transparent;
+  color: var(--wb-ink-secondary);
+  box-shadow: none;
+}
+
+.wb-view-switch button.active {
+  background: var(--wb-surface);
+  color: var(--wb-ink);
+  font-weight: 600;
+  box-shadow: var(--wb-shadow-xs);
+}
+
+.wb-diff-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--wb-radius-md);
+  background: var(--wb-surface-subtle);
+}
+
+.wb-diff-raw {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.wb-diff-raw summary {
+  cursor: pointer;
+  color: var(--wb-ink-muted);
+  font-weight: 500;
+}
+
+.wb-diff-raw pre {
+  margin-top: 6px;
+  max-height: 180px;
+  overflow: auto;
+}
+
+.cmd-palette-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--wb-hairline);
+  background: var(--wb-surface-subtle);
+  font-size: 11.5px;
+  color: var(--wb-ink-muted);
+}
+
+.cmd-trigger-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: var(--wb-radius-pill);
+  background: var(--wb-surface-subtle);
+  color: var(--wb-ink-secondary);
+  font-size: 12px;
+  border: 1px solid var(--wb-hairline);
+}
+
+.cmd-trigger-btn:hover:not(:disabled) {
+  background: var(--wb-surface-hover);
+  color: var(--wb-ink);
+}
+
+/* ==========================================================================
+   5. Projects × Topics 2D Knowledge Matrix
+   ========================================================================== */
+.wb-matrix-panel {
+  padding: 20px 26px 36px;
+  overflow: auto;
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  min-height: 0;
+  animation: wb-fade-up 200ms var(--wb-ease-out) both;
+}
+
+.wb-matrix-panel[hidden] {
+  display: none !important;
+}
+
+.wb-matrix-wrap {
+  overflow: auto;
+  background: var(--wb-surface);
+  border: 1px solid var(--wb-hairline);
+  border-radius: var(--wb-radius-lg);
+  box-shadow: var(--wb-shadow-sm);
+}
+
+.wb-matrix-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12.5px;
+}
+
+.wb-matrix-table th,
+.wb-matrix-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--wb-hairline);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.wb-matrix-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--wb-surface-subtle);
+  color: var(--wb-ink-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.wb-matrix-table tbody th {
+  position: sticky;
+  left: 0;
+  background: var(--wb-surface);
+  text-align: left;
+  font-weight: 600;
+  color: var(--wb-ink);
+  min-width: 210px;
+  max-width: 260px;
+  z-index: 1;
+  border-right: 1px solid var(--wb-hairline);
+}
+
+.wb-matrix-table tbody th button {
+  padding: 0;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--wb-ink);
+}
+
+.wb-matrix-table tbody th button:hover {
+  color: var(--wb-accent);
+}
+
+.wb-matrix-cell-btn {
+  min-width: 40px;
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: var(--wb-radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 0;
+  background: var(--wb-accent-soft);
+  color: var(--wb-accent);
+}
+
+.wb-matrix-cell-btn.heat-2 {
+  background: var(--wb-accent-soft-strong);
+}
+
+.wb-matrix-cell-btn.heat-3 {
+  background: var(--wb-accent);
+  color: var(--wb-on-accent);
+}
+
+.wb-matrix-cell-btn.active {
+  box-shadow: 0 0 0 2px var(--wb-accent);
+}
+
+.wb-matrix-empty-dot {
+  color: var(--wb-ink-faint);
+  font-size: 12px;
+}
+
+.wb-matrix-inspector {
+  background: var(--wb-surface-subtle);
+  border-radius: var(--wb-radius-md);
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+  animation: wb-expand-in 180ms var(--wb-ease-out) both;
+}
+
+.wb-cross-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.wb-cross-item {
+  width: 100%;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px 16px;
+  background: var(--wb-surface);
+  border: 1px solid var(--wb-hairline);
+  border-radius: var(--wb-radius-md);
+  text-align: left;
+  justify-content: stretch;
+  box-shadow: var(--wb-shadow-xs);
+}
+
+.wb-cross-item p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.wb-cross-item:hover:not(:disabled) {
+  background: var(--wb-surface);
+  box-shadow: var(--wb-shadow-sm);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   6. Cross-Project Active Tasks Feed (Workstation Home)
+   ========================================================================== */
+.wb-tasks-feed {
+  background: var(--wb-surface);
+  border: 1px solid var(--wb-hairline);
+  border-radius: var(--wb-radius-lg);
+  padding: 20px 22px 16px;
+  box-shadow: var(--wb-shadow-sm);
+  display: grid;
+  gap: 8px;
+}
+
+.wb-tasks-feed .section-title {
+  margin-bottom: 4px;
+}
+
+.wb-task-feed-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 11px 12px;
+  border-radius: var(--wb-radius-sm);
+  background: var(--wb-surface-subtle);
+  text-align: left;
+  border: 0;
+}
+
+.wb-task-feed-row:hover:not(:disabled) {
+  background: var(--wb-surface-hover);
+  transform: translateX(2px);
+}
+
+.wb-task-feed-main {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.wb-task-feed-main strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--wb-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-task-feed-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--wb-ink-muted);
+}
+
+/* ==========================================================================
+   7. Visual Field-Level AI Proposal Diff Viewer
+   ========================================================================== */
+.wb-diff-card {
+  background: var(--wb-surface-subtle);
+  border-radius: var(--wb-radius-md);
+  padding: 12px 14px;
+  margin-top: 8px;
+  display: grid;
+  gap: 8px;
+}
+
+.wb-diff-field {
+  display: grid;
+  gap: 4px;
+  padding-top: 7px;
+  border-top: 1px solid var(--wb-hairline);
+}
+
+.wb-diff-field:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.wb-diff-field-label {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--wb-ink-muted);
+}
+
+.wb-diff-old {
+  font-size: 12.5px;
+  padding: 5px 9px;
+  border-radius: var(--wb-radius-xs);
+  background: var(--wb-status-danger-bg);
+  color: var(--wb-status-danger-ink);
+  text-decoration: line-through;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wb-diff-new {
+  font-size: 12.5px;
+  padding: 5px 9px;
+  border-radius: var(--wb-radius-xs);
+  background: var(--wb-status-success-bg);
+  color: var(--wb-status-success-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   8. Mobile & Reduced-Motion Guarantees
+   ========================================================================== */
+@media (max-width: 650px) {
+  .assistant-avatar-dock {
+    right: 14px;
+    bottom: 14px;
+  }
+  .assistant-avatar-dock[data-edge="left"] {
+    left: 14px;
+  }
+  .assistant-ball.avatar-trigger {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 13px;
+  }
+  .avatar-quick-popover {
+    width: min(240px, calc(100vw - 28px));
+  }
+  .wb-matrix-panel {
+    padding: 14px 12px 28px;
+  }
+  .wb-matrix-table tbody th {
+    min-width: 130px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .wb-pulse-tile:hover,
+  .wb-project-card:hover,
+  .idea-card:hover,
+  .wb-ai-card:hover,
+  .assistant-ball.avatar-trigger:hover {
+    transform: none !important;
+  }
+  .la-svg[data-state="completed"] .la-check,
+  .hx-svg[data-state="completed"] .hx-check {
+    stroke-dashoffset: 0;
+  }
+  .hx-svg[data-state="thinking"] .hx-flow-path {
+    stroke-dashoffset: 18;
+  }
+}

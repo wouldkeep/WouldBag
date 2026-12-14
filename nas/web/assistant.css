@@ -1,0 +1,57 @@
+.assistant-overlay { position: fixed; inset: 0; z-index: 1200; pointer-events: none; }
+.assistant-overlay [hidden] { display: none; }
+.assistant-overlay[data-dock="left"]::before, .assistant-overlay[data-dock="right"]::before {
+  position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent, #5378a3); content: "";
+}
+.assistant-overlay[data-dock="left"]::before { left: 0; }
+.assistant-overlay[data-dock="right"]::before { right: 0; }
+.assistant-ball, .assistant-panel { position: absolute; pointer-events: auto; }
+.assistant-ball {
+  top: 68%; right: 6px; width: 46px; height: 46px; padding: 0; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.38); background: #223246; color: #fff; font-weight: 700;
+  box-shadow: 0 5px 18px rgba(13,22,32,.24); touch-action: none;
+}
+.assistant-ball[data-edge="left"] { left: 6px; right: auto; }
+.assistant-ball:hover { background: #304968; }
+.assistant-panel {
+  right: 18px; bottom: 18px; width: min(650px, calc(100% - 24px)); height: min(680px, calc(100% - 24px));
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  border: 1px solid var(--line, #bbc3cb); border-radius: 12px; overflow: hidden;
+  background: var(--paper-base, #fff); color: var(--ink, #222a30);
+  box-shadow: 0 18px 54px rgba(20,34,47,.28);
+}
+.assistant-panel.assistant-full { inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
+.assistant-header, .assistant-context, .assistant-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.assistant-header { padding: 10px 14px; border-bottom: 1px solid var(--line, #d5d9dd); cursor: grab; touch-action: none; user-select: none; }
+.assistant-panel.assistant-full .assistant-header { cursor: default; }
+.assistant-header h2 { margin: 0; font-size: 1.12rem; }
+.assistant-controls { display: flex; gap: 4px; }
+.assistant-controls .assistant-icon { min-width: 36px; padding: 5px; font-size: 1.15rem; }
+.assistant-context { padding: 8px 15px; border-bottom: 1px solid var(--line, #d5d9dd); }
+.assistant-context > div { min-width: 0; }
+.assistant-context p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; color: var(--muted, #596874); font-size: .83em; }
+.assistant-context button { white-space: nowrap; }
+.assistant-transcript { overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px; }
+.assistant-turn { width: min(100%, 780px); margin: 0 auto 16px; padding-bottom: 12px; }
+.assistant-question { width: fit-content; max-width: min(94%, 650px); margin: 0 0 10px auto; padding: 7px 11px; border: 1px solid var(--line, #d5d9dd); border-radius: 9px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-answer { overflow-wrap: anywhere; }
+.assistant-answer-actions, .assistant-references { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.assistant-answer-actions button, .assistant-references button { font-size: .85em; padding: 4px 7px; overflow-wrap: anywhere; }
+.assistant-status { padding: 0 16px; margin: 0; min-height: 1.4em; font-size: .9em; }
+.assistant-compose { padding: 8px 16px 12px; border-top: 1px solid var(--line, #d5d9dd); }
+.assistant-compose textarea, .assistant-paste textarea { width: 100%; min-height: 54px; max-height: 24vh; resize: vertical; }
+.assistant-actions { margin-top: 5px; }
+.assistant-actions > button { margin-left: auto; }
+.assistant-consent { margin: 0; font-size: .85em; }
+.assistant-full .assistant-context, .assistant-full .assistant-compose, .assistant-full .assistant-status { width: min(100%, 840px); margin-inline: auto; }
+.handoff-import-options { display: grid; gap: 10px; }
+.handoff-import-options .review-row { margin: 0; }
+.handoff-import-options h3, .handoff-import-options p { margin: 0 0 .5rem; }
+.desktop-minimize { flex-shrink: 0; width: 34px; padding: 0; align-self: center; }
+@media (max-width: 650px) {
+  .assistant-panel { right: 10px; bottom: 10px; }
+  .assistant-context, .assistant-compose, .assistant-status, .assistant-transcript { padding-inline: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-overlay *, .assistant-overlay *::before { animation: none; transition: none; }
+}
